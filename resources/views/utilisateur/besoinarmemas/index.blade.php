@@ -62,15 +62,24 @@
                                         <td>{{ $besoinarmes->count() }}</td>
                                         @can('valider Etat besoins armes')
                                         <td>
-                                            @if($besoinarmes->first()->etat === 'validé')
-                                                <span class="badge bg-success">Validé</span>
-                                            @else
-                                                <form action="{{ route('utilisateur.besoinarmemas.valider', $besoinarmes->first()->libelle_etatarme_id) }}" method="POST">
-                                                    @csrf
-                                                    <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('Valider ce groupe de besoins ?')">
-                                                        {{ $besoinarmes->first()->etat }}
-                                                    </button>
-                                                </form>
+                                            @php
+                                                $etat = $besoinarmes->first()->etat;
+                                                $badge = match($etat) {
+                                                    'valide', 'validé' => '<span class="badge bg-success">Validé</span>',
+                                                    'rejete', 'rejeté' => '<span class="badge bg-danger">Rejeté</span>',
+                                                    'en_cours' => '<span class="badge bg-warning">En cours</span>',
+                                                    default => '<span class="badge bg-secondary">En attente</span>',
+                                                };
+                                                $motif = $besoinarmes->first()->observeBarme;
+                                            @endphp
+                                            {!! $badge !!}
+                                            @if(($etat === 'rejete' || $etat === 'rejeté') && $motif)
+                                                <button type="button" class="btn btn-sm btn-danger ml-2"
+                                                        data-toggle="modal"
+                                                        data-target="#motifRejetModalArme{{ $besoinarmes->first()->libelle_etatarme_id }}"
+                                                        title="Voir le motif de rejet">
+                                                    <i class="fas fa-info-circle"></i>
+                                                </button>
                                             @endif
                                         </td>
                                         @endcan
@@ -130,6 +139,39 @@
 </div>
   </div><!--End wrapper-->
 
+<!-- Modals pour afficher le motif de rejet -->
+@foreach($groupedBesoinsarmemas as $libellearme => $besoinarmes)
+    @php
+        $etat = $besoinarmes->first()->etat;
+        $motif = $besoinarmes->first()->observeBarme;
+    @endphp
+    @if(($etat === 'rejete' || $etat === 'rejeté') && $motif)
+    <div class="modal fade" id="motifRejetModalArme{{ $besoinarmes->first()->libelle_etatarme_id }}" tabindex="-1" role="dialog" aria-labelledby="motifRejetModalArmeLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="motifRejetModalArmeLabel">
+                        <i class="fas fa-exclamation-triangle"></i> Motif de Rejet
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger">
+                        <strong>État de besoin :</strong> {{ $libellearme }}
+                    </div>
+                    <p><strong>Motif du rejet :</strong></p>
+                    <p class="border p-3 bg-light">{{ $motif }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+@endforeach
 
 @endsection
 

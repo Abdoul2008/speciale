@@ -7,7 +7,7 @@
 <!--End topbar header-->
 
 <div class="clearfix"></div>
-    
+
 <div class="content-wrapper">
     <div class="container-fluid">
         @if(session('success'))
@@ -48,8 +48,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="inco_affect">N° Inco</label>
-                                    <input type="text" name="inco_affect" id="inco_affect" 
-                                        value="{{ old('inco_affect') }}" class="form-control" 
+                                    <input type="text" name="inco_affect" id="inco_affect"
+                                        value="{{ old('inco_affect') }}" class="form-control"
                                         placeholder="Numéro Inco du demandeur">
                                     @error('inco_affect')
                                         <small class="text-danger">{{ $message }}</small>
@@ -60,8 +60,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="nom_prenomaffect">Nom & Prénom</label>
-                                    <input type="text" name="nom_prenomaffect" id="nom_prenomaffect" 
-                                        value="{{ old('nom_prenomaffect') }}" class="form-control" 
+                                    <input type="text" name="nom_prenomaffect" id="nom_prenomaffect"
+                                        value="{{ old('nom_prenomaffect') }}" class="form-control"
                                         placeholder="Nom Prénom du demandeur">
                                     @error('nom_prenomaffect')
                                         <small class="text-danger">{{ $message }}</small>
@@ -92,8 +92,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="service_affect">Service (affect)</label>
-                                    <input type="text" name="service_affect" id="service_affect" 
-                                        value="{{ old('service_affect') }}" class="form-control" 
+                                    <input type="text" name="service_affect" id="service_affect"
+                                        value="{{ old('service_affect') }}" class="form-control"
                                         placeholder="Service du demandeur">
                                     @error('service_affect')
                                         <small class="text-danger">{{ $message }}</small>
@@ -104,7 +104,7 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="date_affect">Date d'affectation</label>
-                                    <input type="date" name="date_affect" id="date_affect" 
+                                    <input type="date" name="date_affect" id="date_affect"
                                         value="{{ old('date_affect', date('Y-m-d')) }}" class="form-control">
                                     @error('date_affect')
                                         <small class="text-danger">{{ $message }}</small>
@@ -115,8 +115,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="obs_affect">Observation</label>
-                                    <input type="text" name="obs_affect" id="obs_affect" 
-                                        value="{{ old('obs_affect') }}" class="form-control" 
+                                    <input type="text" name="obs_affect" id="obs_affect"
+                                        value="{{ old('obs_affect') }}" class="form-control"
                                         placeholder="Observation de l'affectation">
                                     @error('obs_affect')
                                         <small class="text-danger">{{ $message }}</small>
@@ -128,11 +128,12 @@
                             <button type="button" class="btn btn-outline-info" onclick="toggleSection('arme')">Affectation Arme</button>
                             <button type="button" class="btn btn-outline-success" onclick="toggleSection('affectation')">Affectation Munition</button>
                             <button type="button" class="btn btn-outline-warning" onclick="toggleSection('chargeur')">Affectation Chargeur</button>
-                            <button type="button" class="btn btn-outline-gold" onclick="toggleSection('specifique')">Affectation Matériel Spécifique</button>
+                            <button type="button" class="btn btn-outline-gold" onclick="toggleSection('specifique')">Affectation Optiques</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="toggleSection('accessoire')">Affectation Accessoires</button>
                         </div>
                     </div>
 
-                        
+
                         <div class="row">
                             <!-- Colonne de gauche -->
                             <div class="col-md-6">
@@ -183,7 +184,7 @@
                                                             <option value="">-- Sélectionner --</option>
                                                             @foreach($munitions as $munition)
                                                                 <option value="{{ $munition->id }}" {{ old('munition_id') == $munition->id ? 'selected' : '' }}>
-                                                                    {{ $munition->cat_munition }} | Nbre: {{ $munition->quant_munition }}
+                                                                    {{ $munition->categorie->nom_cat_munition ?? 'N/A' }} | {{ $munition->calibrecat->calibre_cat ?? 'N/A' }} | Nbre: {{ $munition->quant_munition }}
                                                                 </option>
                                                             @endforeach
                                                         </select>
@@ -215,7 +216,7 @@
                                     {{-- <div class="d-flex justify-content-between align-items-center mb-2"> --}}
                                         <div class="d-flex align-items-center">
                                             {{-- <h5>Affectation Matériels Specifique</h5> --}}
-                                            <label for="toggleFields1" class="mb-0 mr-2">Affectation Matériels Specifique</label>
+                                            <label for="toggleFields1" class="mb-0 mr-2">Affectation Optiques</label>
                                             <input type="checkbox" id="toggleFields1">
                                         </div>
                                     {{-- </div> --}}
@@ -237,7 +238,7 @@
                                     </fieldset>
                                     </div>
                                 </div>
-                                
+
                                 <div class="info-box mb-3 d-none">
                                     {{-- <div class="d-flex justify-content-between align-items-center mb-2"> --}}
                                         {{-- <h5>Affectation Chargeur</h5> --}}
@@ -271,7 +272,41 @@
                                     </fieldset>
                                     </div>
                                 </div>
-                                
+
+                                <div class="info-box mb-3 d-none">
+                                    <div class="d-flex align-items-center">
+                                        <label for="toggleFields4" class="mb-0 mr-2">Affectation Accessoires</label>
+                                        <input type="checkbox" id="toggleFields4">
+                                    </div>
+                                    <div class="border p-3 rounded">
+                                        <fieldset id="fieldset-accessoire" disabled>
+                                            <div id="accessoires-container">
+                                                <div class="accessoire-line mb-3 border p-2 rounded">
+                                                    <div class="form-group mb-2">
+                                                        <label>Accessoire</label>
+                                                        <select name="accessoires[0][id]" class="form-control">
+                                                            <option value="">-- Sélectionner --</option>
+                                                            @foreach($accessoires as $accessoire)
+                                                                <option value="{{ $accessoire->id }}">
+                                                                    {{ $accessoire->nom_access }} (Stock: {{ $accessoire->quantite_access }})
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group mb-2">
+                                                        <label>Quantité</label>
+                                                        <input type="number" name="accessoires[0][quantite]" class="form-control" min="1" placeholder="Quantité">
+                                                    </div>
+                                                    <button type="button" class="btn btn-sm btn-danger remove-accessoire-line">Supprimer</button>
+                                                </div>
+                                            </div>
+                                            <button type="button" id="add-accessoire-line" class="btn btn-sm btn-primary mt-2">
+                                                <i class="fa fa-plus"></i> Ajouter un accessoire
+                                            </button>
+                                        </fieldset>
+                                    </div>
+                                </div>
+
                                 </div>
                             </div>
                             <div class="form-group py-2">
@@ -288,7 +323,7 @@
                         @can('créer Affectation armes')
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Tableaux des Affectations Arme</div>
-                        </div>  
+                        </div>
                         @endcan
                         <div class="table-responsive">
                             <table id="permissionsTable" class=" display table table-striped table-hover">
@@ -300,7 +335,8 @@
                                         <th scope="col">Qte Arme</th>
                                         <th scope="col">Qte Chargeur</th>
                                         <th scope="col">Qte Munition</th>
-                                        <th scope="col">Qte M.S</th>
+                                        <th scope="col">Qte Optiques</th>
+                                        <th scope="col">Qte Accessoires</th>
                                         <th scope="col">Suivie</th>
                                         @can('imprime Affectation armes')
                                         <th scope="col">Imprimer</th>
@@ -315,7 +351,7 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($affectarmes as $affectarme)
-                                    <tr> 
+                                    <tr>
                                         <td>{{ $affectarme->ordre }}</td>
                                         <td>{{ $affectarme->inco_affect }}</td>
                                         <td>{{ $affectarme->nom_prenomaffect ?? 'N/A'}}</td>
@@ -323,6 +359,7 @@
                                         <td>{{ $affectarme->affectchargeur->sum('quant_affectchargeur') }}</td>
                                         <td>{{ $affectarme->affectmunition->sum('quant_reelmunition') }}</td>
                                         <td>{{ $affectarme->materielspecifiques->count() }}</td>
+                                        <td>{{ $affectarme->affectaccessoire->sum('quant_affectaccessoire') }}</td>
                                         @php
                                             $nbArmes = $affectarme->armes->count();
                                             $nbChargeurs = $affectarme->affectchargeur->sum('quant_affectchargeur');
@@ -357,7 +394,7 @@
                                                     @can('modifier Affectation armes')
                                                     <a class="dropdown-item text-warning" href="{{ route('utilisateur.affectarmemas.edit', $affectarme->id) }}">
                                                         <i class="fas fa-edit"></i>
-                                                    </a>  
+                                                    </a>
                                                     @endcan
                                                     @can('show Affectation armes')
                                                     <a  class="dropdown-item text-success"
@@ -381,9 +418,9 @@
                                                 </div>
                                             </div>
                                             @endcan
-                                        </td>                                        
-                                        
-                                        
+                                        </td>
+
+
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -491,6 +528,47 @@ function toggleSection(type) {
             let isDisabled = !$(this).is(':checked');
             $('#fieldset-chargeur').prop('disabled', isDisabled);
         });
+    });
+    $(document).ready(function () {
+        $('#toggleFields4').on('change', function () {
+            let isDisabled = !$(this).is(':checked');
+            $('#fieldset-accessoire').prop('disabled', isDisabled);
+        });
+    });
+
+    // Gestion des lignes d'accessoires
+    let indexAccessoire = 1;
+    $(document).on('click', '#add-accessoire-line', function() {
+        const newLine = `
+            <div class="accessoire-line mb-3 border p-2 rounded">
+                <div class="form-group mb-2">
+                    <label>Accessoire</label>
+                    <select name="accessoires[${indexAccessoire}][id]" class="form-control">
+                        <option value="">-- Sélectionner --</option>
+                        @foreach($accessoires as $accessoire)
+                            <option value="{{ $accessoire->id }}">
+                                {{ $accessoire->nom_access }} (Stock: {{ $accessoire->quantite_access }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group mb-2">
+                    <label>Quantité</label>
+                    <input type="number" name="accessoires[${indexAccessoire}][quantite]" class="form-control" min="1" placeholder="Quantité">
+                </div>
+                <button type="button" class="btn btn-sm btn-danger remove-accessoire-line">Supprimer</button>
+            </div>
+        `;
+        $('#accessoires-container').append(newLine);
+        indexAccessoire++;
+    });
+
+    $(document).on('click', '.remove-accessoire-line', function() {
+        if ($('.accessoire-line').length > 1) {
+            $(this).closest('.accessoire-line').remove();
+        } else {
+            alert('Vous devez conserver au moins une ligne');
+        }
     });
 </script>
 

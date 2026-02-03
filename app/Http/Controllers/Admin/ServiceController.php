@@ -7,9 +7,11 @@ use App\Http\Requests\StoreServiceRequest;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateServiceRequest;
 use App\Models\Activity;
+use App\Traits\ImportExcelTrait;
 
 class ServiceController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -105,5 +107,42 @@ class ServiceController extends Controller
         ]);
 
         return back()->with('error', 'Service supprimé avec succès.');
+    }
+
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Services';
+    }
+
+    protected function getModelClass(): string
+    {
+        return Service::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Libellé', 'column' => 'libelle', 'example' => 'S1'],
+            ['label' => 'Nom', 'column' => 'nom', 'example' => 'Service Administratif'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'libelle' => 'required|string|max:255',
+            'nom' => 'required|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.services.index';
+    }
+
+    protected function checkDuplicate(array $data): bool
+    {
+        return Service::where('libelle', $data['libelle'])->exists();
     }
 }

@@ -53,7 +53,7 @@
         .left-colum1 {
         padding-left: 3px;
     }
-     
+
          .pays {
         text-align: center;
         margin-bottom: 10px;
@@ -65,7 +65,7 @@
 
 
 
-   
+
 </head>
 <body>
 
@@ -74,21 +74,21 @@
                 <!-- Partie gauche -->
         <div class="container-align">
         <div class="left-column">
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '   ',strtoupper($initiales->minist1)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '  ',strtoupper($initiales->minist2)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '         ',strtoupper($initiales->corps)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace('-', '         -        ', strtoupper($initiales->autre)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ strtoupper($initiales->legion)}}</h4>
-            
+                <h4>{{ str_replace(' ', '  ',strtoupper($initiales->minist1)) }}</h4>
+                <h4>{{ str_replace(' ', ' ',strtoupper($initiales->minist2)) }}</h4>
+                <h4>{{ str_replace(' ', '         ',strtoupper($initiales->corps)) }}</h4>
+                <h4>{{ str_replace('-', '         -        ', strtoupper($initiales->autre)) }}</h4>
+                <h4>{{ strtoupper($initiales->legion) }}</h4>
+
         </div>
         <div class="left-colum1">
                 <div class="groupe">
-                    
+
                     <h4>
                         N°___{{$affectarme->ordre }}/{{ now()->format('Y') }}___/A-A/{{ $initiales->nom_buro }}
                     </h4>
 
-                    
+
                 </div>
         </div>
         </div>
@@ -158,7 +158,7 @@
                     $munitions = collect($affectarme->munitions)
                         ->map(function ($m) {
                             return [
-                                'type' => $m->cat_munition,
+                                'type' => $m->categorie->nom_cat_munition ?? 'N/A',
                                 'calibre' => $m->calibre->nomCalibrearme ?? 'N/A',
                                 'quantite' => $m->pivot->quant_reelmunition ?? 0,
                             ];
@@ -166,7 +166,7 @@
                         ->merge(
                             $affectarme->reintegrationsMunitions->map(function ($r) {
                                 return [
-                                    'type' => $r->munition->cat_munition ?? 'Munition réintégrée',
+                                    'type' => $r->munition->categorie->nom_cat_munition ?? 'Munition réintégrée',
                                     'calibre' => $r->munition->calibre->nomCalibrearme ?? 'N/A',
                                     'quantite' => $r->quantite ?? 0,
                                 ];
@@ -255,7 +255,28 @@
                 </tr>
                 @php $total++; @endphp
             @endif
+            {{-- Accessoires --}}
+            @php
+                $accessoires = $affectarme->accessoires;
+                $countAccessoires = $accessoires->sum('pivot.quant_affectaccessoire');
+            @endphp
 
+            @if($countAccessoires > 0)
+                <tr>
+                    <td style="text-align: center;">{{ sprintf('%02d', $ordre++) }}°</td>
+                    <td>
+                        @foreach($accessoires as $acc)
+                            <strong>Accessoire :</strong> {{ $acc->nom_access ?? 'N/A' }}<br>
+                            <strong>Quantité :</strong> {{ $acc->pivot->quant_affectaccessoire }}<br>
+                            <strong>État :</strong> Bon ☐ / Mauvais ☐<br>
+                            …………………………………………………………………………<br>
+                        @endforeach
+                    </td>
+                    <td style="text-align: center;">{{ $countAccessoires }}/{{ $countAccessoires }}</td>
+                    <td style="text-align: center;">" Pour attribution "</td>
+                </tr>
+                @php $total++; @endphp
+            @endif
             <!-- Total -->
             <tr>
                 <td colspan="2" style="text-align: right;"><strong>TOTAL………………………….</strong></td>

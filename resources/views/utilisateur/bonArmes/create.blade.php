@@ -87,7 +87,7 @@
 
                                     <div class="form-group">
                                         <label for="date_bon">Date du bon</label>
-                                        <input type="date" name="date_bon" id="date_bon" 
+                                        <input type="date" name="date_bon" id="date_bon"
                                                value="{{ old('date_bon', date('Y-m-d')) }}" class="form-control">
                                         @error('date_bon')
                                             <small class="text-danger">{{ $message }}</small>
@@ -101,15 +101,16 @@
 
                                         </div>
                                     </div>
-                                   
+
                                 <!-- Boutons Matériel placés en bas et centrés -->
                                         <div class="form-group text-center mt-4">
                                             <label class="d-block mb-3">Type de matériel Qui fait objet de bon</label>
                                             <div class="justify-content-between flex-wrap gap-2 align-items-center " role="group" aria-label="Boutons matériel">
                                                 <button type="button" class="btn btn-outline-info" data-toggle="modal" data-target="#armeModal">Arme</button>
-                                                <button type="button" class="btn btn-outline-gold" data-toggle="modal" data-target="#materielModal">Matériel Spécifique</button>
+                                                <button type="button" class="btn btn-outline-gold" data-toggle="modal" data-target="#materielModal">Optiques</button>
                                                 <button type="button" class="btn btn-outline-warning" data-toggle="modal" data-target="#chargeurModal">Chargeur</button>
                                                 <button type="button" class="btn btn-outline-success" data-toggle="modal" data-target="#munitionModal">Munition</button>
+                                                <button type="button" class="btn btn-outline-primary" data-toggle="modal" data-target="#accessoireModal">Accessoires</button>
                                             </div>
                                         </div>
                                 <!-- Champs cachés remplis dynamiquement -->
@@ -138,22 +139,23 @@
                             <table id="permissionsTable" class=" display table table-striped table-hover">
                                 <thead class="thead-dark">
                                     <tr>
-                                        <th style="font-size: 9px;">N° Bon</th>
-                                        <th style="font-size: 9px;">Demandeur</th>
-                                        <th style="font-size: 9px;">Date</th>
-                                        <th style="font-size: 9px;">Armes</th>
-                                        <th style="font-size: 9px;">Chargeurs</th>
-                                        <th style="font-size: 9px;">Munitions</th>
-                                        <th style="font-size: 9px;">M. Spécifiques</th>
-                                        <th style="font-size: 9px;">Observation</th>
+                                        <th style="font-size: 9px;color: black;">N° Bon</th>
+                                        <th style="font-size: 9px;color: black;">Demandeur</th>
+                                        <th style="font-size: 9px;color: black;">Date</th>
+                                        <th style="font-size: 9px;color: black;">Armes</th>
+                                        <th style="font-size: 9px;color: black;">Chargeurs</th>
+                                        <th style="font-size: 9px;color: black;">Munitions</th>
+                                        <th style="font-size: 9px;color: black;">Optiques</th>
+                                        <th style="font-size: 9px;color: black;">Accessoires</th>
+                                        <th style="font-size: 9px;color: black;">Observation</th>
                                             @can('imprime Bon armes')
-                                        <th style="font-size: 9px;">Imprime</th>
+                                        <th style="font-size: 9px;color: black;">Imprime</th>
                                             @endcan
                                             @can('reintegrer Bon armes')
-                                        <th style="font-size: 9px;">Réintègre</th>
+                                        <th style="font-size: 9px;color: black;">Réintègre</th>
                                             @endcan
                                             @can('action Bon armes')
-                                        <th style="font-size: 9px;">Actions</th>
+                                        <th style="font-size: 9px;color: black;">Actions</th>
                                             @endcan
                                     </tr>
                                 </thead>
@@ -232,6 +234,22 @@
                                                     -
                                                 @endif
                                             </td>
+
+                                            <!-- Accessoires -->
+                                            <td class="text-center">
+                                                @php
+                                                    $countAccessoires = $bon->bonAccessoires->count();
+                                                @endphp
+
+                                                @if($countAccessoires > 0)
+                                                    <button class="btn btn-sm" style="font-size: 5px;" data-toggle="modal" data-target="#accessoiresModal{{ $bon->id }}">
+                                                        <i style="font-size: 10px;" class="fa fa-eye"></i> <span style="font-size: 10px; font-weight: bold; color: rgb(218, 13, 57);">{{ $countAccessoires }}</span>
+                                                    </button>
+                                                @else
+                                                    -
+                                                @endif
+                                            </td>
+
                                             <td>{{ $bon->observation ?? '-' }}</td>
                                             @can('imprime Bon armes')
                                             <td>
@@ -284,9 +302,9 @@
 
                                                         @can('supprimer Bon armes')
                                                         @if ($bon->isActive()) <!-- Utiliser la méthode isActive -->
-                                                        <form action="{{ route('utilisateur.bonarmements.destroy', $bon->id) }}" 
-                                                            method="POST" 
-                                                            class="d-inline" 
+                                                        <form action="{{ route('utilisateur.bonarmements.destroy', $bon->id) }}"
+                                                            method="POST"
+                                                            class="d-inline"
                                                             onsubmit="return confirm('Voulez-vous vraiment supprimer ce bon ?');">
                                                             @csrf
                                                             @method('DELETE')
@@ -299,7 +317,7 @@
                                                             <i class="fa fa-trash-alt"></i>
                                                         </span>
                                                         @endif
-                                                        @endcan 
+                                                        @endcan
                                                     </div>
                                                 </div>
                                                 @endcan
@@ -309,7 +327,7 @@
                                         <tr>
                                             <td colspan="8" class="text-center">Aucun bon armema trouvé</td>
                                         </tr>
-                                        
+
                                     @endforelse
                                     @foreach($bonarmemas as $bon)
                                     {{-- Modal Armes --}}
@@ -369,12 +387,31 @@
                                         </div>
                                     </div>
 
-                                    {{-- Modal Matériels Spécifiques --}}
+                                    {{-- Modal Optique --}}
                                     <div class="modal fade" id="specifiquesModal{{ $bon->id }}" tabindex="-1" role="dialog">
+
+                                    {{-- Modal Accessoires --}}
+                                    <div class="modal fade" id="accessoiresModal{{ $bon->id }}" tabindex="-1" role="dialog">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-primary text-white">
+                                                    <h5 class="modal-title">Accessoires du bon {{ $bon->ordre }}</h5>
+                                                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                                </div>
+                                                <div class="modal-body text-dark">
+                                                    <ul>
+                                                        @foreach($bon->bonAccessoires as $item)
+                                                            <li>{{ $item->accessoire->nom_access ?? 'N/A' }} - Quantité : {{ $item->quant_bonaccessoire }}</li>
+                                                        @endforeach
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                         <div class="modal-dialog modal-dialog-centered">
                                             <div class="modal-content">
                                                 <div class="modal-header bg-danger text-white">
-                                                    <h5 class="modal-title">Matériels Spécifiques du bon {{ $bon->ordre }}</h5>
+                                                    <h5 class="modal-title">Optique du bon {{ $bon->ordre }}</h5>
                                                     <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                                                 </div>
                                                 <div class="modal-body text-dark">
@@ -425,12 +462,12 @@
     </div>
 </div>
 
-    <!-- Modal Matériel Spécifique -->
+    <!-- Modal Optique -->
     <div class="modal fade" id="materielModal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header bg-warning text-white">
-                    <h5 class="modal-title">Bon des Matériels Spécifiques</h5>
+                    <h5 class="modal-title">Bon des Optiques</h5>
                     <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                 </div>
                 <div class="modal-body">
@@ -506,7 +543,7 @@
                     style="background-color: white; border: 3px solid black; outline: none; color: black; width: 40%;">
             <option value="">-- Sélectionner --</option>
             @foreach($munitions as $munition)
-                <option value="{{ $munition->id }}">{{ $munition->calibre->nomCalibrearme }} | Nbre: {{ $munition->quant_munition }}</option>
+                <option value="{{ $munition->id }}">{{ $munition->categorie->nom_cat_munition }} | {{ $munition->calibrecat->calibre_cat }} | Nbre: {{ $munition->quant_munition }}</option>
             @endforeach
             </select>
 
@@ -533,7 +570,44 @@
   </div>
 </div>
 
-                    
+
+<!-- Modal Accessoires -->
+<div class="modal fade" id="accessoireModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <form id="accessoireForm">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">Bon des Accessoires</h5>
+          <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+        </div>
+        <div class="modal-body">
+
+          <div id="accessoireContainer">
+            <div class="accessoireLine form-group p-3 d-flex gap-2 align-items-center" style="border: 3px solid black; background-color: white;">
+              <select name="accessoires[0][accessoire_id]" class="form-control text-primary" required
+                      style="border: 3px solid black; outline: none;">
+                <option value="">-- Sélectionner un accessoire --</option>
+                @if(isset($accessoires))
+                  @foreach ($accessoires as $accessoire)
+                    <option value="{{ $accessoire->id }}">{{ $accessoire->nom_access }} (Qte:{{ $accessoire->quantite_access }})</option>
+                  @endforeach
+                @endif
+              </select>
+              <input type="number" name="accessoires[0][quant_bonaccessoire]" class="form-control" min="1" placeholder="Quantité" required
+                     style="border: 3px solid rgb(40, 74, 187); outline: none; background-color: rgb(0, 0, 0); color: white;">
+              <button type="button" class="btn btn-danger btn-sm btn-remove-line">-</button>
+            </div>
+          </div>
+
+          <button type="button" id="addAccessoireBtn" class="btn btn-primary btn-sm mt-2">+ Ajouter</button>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
 
 
 
@@ -655,6 +729,40 @@ $(document).ready(function () {
 </script>
 
 
+<script>
+$(document).ready(function() {
+    let indexAccessoire = 0;
+
+    // Ajouter une nouvelle ligne accessoire
+    $('#addAccessoireBtn').click(function() {
+        indexAccessoire++;
+        let newLine = `
+            <div class="accessoireLine form-group p-3 d-flex gap-2 align-items-center" style="border: 3px solid black; background-color: white;">
+                <select name="accessoires[${indexAccessoire}][accessoire_id]" class="form-control text-primary" required
+                        style="border: 3px solid black; outline: none;">
+                    <option value="">-- Sélectionner un accessoire --</option>
+                    @if(isset($accessoires))
+                      @foreach ($accessoires as $accessoire)
+                      <option value="{{ $accessoire->id }}">{{ $accessoire->nom_access }} (Qte:{{ $accessoire->quantite_access }})</option>
+                      @endforeach
+                    @endif
+                </select>
+                <input type="number" name="accessoires[${indexAccessoire}][quant_bonaccessoire]" class="form-control" min="1" placeholder="Quantité" required
+                       style="border: 3px solid rgb(40, 74, 187); outline: none; background-color: rgb(0, 0, 0); color: white;">
+                <button type="button" class="btn btn-danger btn-sm btn-remove-line">-</button>
+            </div>
+        `;
+        $('#accessoireContainer').append(newLine);
+    });
+
+    // Supprimer une ligne accessoire
+    $('#accessoireContainer').on('click', '.btn-remove-line', function() {
+        $(this).closest('.accessoireLine').remove();
+    });
+});
+</script>
+
+
 
 
 <script>
@@ -699,6 +807,19 @@ $(document).ready(function () {
                     <input type="hidden" name="munitions[${index}][munition_id]" value="${munitionId}">
                     <input type="hidden" name="munitions[${index}][munition_compte_id]" value="${compteId}">
                     <input type="hidden" name="munitions[${index}][quant_bonmunition]" value="${quantite}">
+                `);
+            }
+        });
+
+        // Accessoires : Parcours chaque ligne du container accessoires
+        $('#accessoireContainer .accessoireLine').each(function (index) {
+            const accessoireId = $(this).find('select[name^="accessoires"]').val();
+            const quantite = $(this).find('input[name^="accessoires"]').val();
+
+            if (accessoireId && quantite) {
+                $('#dynamic-hidden-fields').append(`
+                    <input type="hidden" name="accessoires[${index}][accessoire_id]" value="${accessoireId}">
+                    <input type="hidden" name="accessoires[${index}][quant_bonaccessoire]" value="${quantite}">
                 `);
             }
         });

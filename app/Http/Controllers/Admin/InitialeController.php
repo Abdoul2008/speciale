@@ -7,9 +7,11 @@ use App\Models\Initiale;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreInitialeRequest;
 use App\Http\Requests\UpdateInitialeRequest;
+use App\Traits\ImportExcelTrait;
 
 class InitialeController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -57,7 +59,7 @@ public function store(StoreInitialeRequest $request)
 }
 
 
-    
+
 
     /**
      * Display the specified resource.
@@ -83,7 +85,7 @@ public function update(UpdateInitialeRequest $request, $id)
 {
     $initiale = Initiale::findOrFail($id);
 
-   
+
 
     // Mets à jour les autres champs
     $initiale->update([
@@ -105,7 +107,7 @@ public function update(UpdateInitialeRequest $request, $id)
     return to_route('admin.initiales.index')->with('success', 'Initiale mis à jour avec succès');
 }
 
-    
+
 
     /**
      * Remove the specified resource from storage.
@@ -116,5 +118,49 @@ public function update(UpdateInitialeRequest $request, $id)
         return back()->with('error', 'Initiale supprimer avec succès');
     }
 
-    
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Initiales';
+    }
+
+    protected function getModelClass(): string
+    {
+        return Initiale::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Service', 'column' => 'service', 'example' => 'S1'],
+            ['label' => 'Rang', 'column' => 'rang', 'example' => 'R001'],
+            ['label' => 'Parc Automobile', 'column' => 'parc_auto', 'example' => 'PA'],
+            ['label' => 'Parc Informatique', 'column' => 'parc_info', 'example' => 'PI'],
+            ['label' => 'Parc Transmission', 'column' => 'parc_trans', 'example' => 'PT'],
+            ['label' => 'Parc Armement', 'column' => 'parc_armement', 'example' => 'PAR'],
+            ['label' => 'Décoration', 'column' => 'decoration', 'example' => 'DEC'],
+            ['label' => 'Ville', 'column' => 'ville', 'example' => 'V'],
+            ['label' => 'Autre', 'column' => 'autre', 'example' => 'AUT'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'service' => 'nullable|string|max:255',
+            'rang' => 'nullable|string|max:255',
+            'parc_auto' => 'nullable|string|max:255',
+            'parc_info' => 'nullable|string|max:255',
+            'parc_trans' => 'nullable|string|max:255',
+            'parc_armement' => 'nullable|string|max:255',
+            'decoration' => 'nullable|string|max:255',
+            'ville' => 'nullable|string|max:255',
+            'autre' => 'nullable|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.initiales.index';
+    }
 }

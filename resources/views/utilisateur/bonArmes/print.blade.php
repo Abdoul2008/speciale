@@ -31,12 +31,12 @@
 
     <div class="header">
         <div class="left-column">
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '   ',strtoupper($initiales->minist1)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '  ',strtoupper($initiales->minist2)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '         ',strtoupper($initiales->corps)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace('-', '         -        ', strtoupper($initiales->autre)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ strtoupper($initiales->legion)}}</h4>
-            
+                <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '  ',strtoupper($initiales->minist1)) }}</h4>
+                <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', ' ',strtoupper($initiales->minist2)) }}</h4>
+                <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '         ',strtoupper($initiales->corps)) }}</h4>
+                <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace('-', '         -        ', strtoupper($initiales->autre)) }}</h4>
+                <h4 style="font-size: 20px; font-weight: bold;">{{ strtoupper($initiales->legion) }}</h4>
+
         </div>
         <div style="text-align: right;">
             <div style="display: inline-block; text-align: center;">
@@ -51,7 +51,7 @@
     <h3 class="title">BON POUR {{strtoupper ($bon->motif)}}</h3>
 
     <p>
-        Matériels ci-dessous énuméré au profit de 
+        Matériels ci-dessous énuméré au profit de
         <strong> {{ $bon->grade->libelleGrade }} {{ $bon->nom ?? 'N/A' }} {{ $bon->prenom ?? 'N/A' }} N° Inco {{ $bon->inco ?? 'N/A' }}</strong>,
         en service à <strong>{{ strtoupper($bon->service->nom ?? 'N/A') }} </strong>.
     </p>
@@ -103,7 +103,7 @@
                 <li>{{ $numToWords($item->quant_bonchargeur, 'm') }} ({{ str_pad($item->quant_bonchargeur, 2, '0', STR_PAD_LEFT) }}) {{ \Illuminate\Support\Str::plural('Chargeur de calibre', $item->quant_bonchargeur) }} {{ $item->chargeur->calibre->nomCalibrearme ?? 'Chargeur inconnu' }}</li>
             @endif
         @endforeach
-        
+
         {{-- Munitions --}}
         @foreach ($bon->bonMunitions as $item)
             @if($item->quant_bonmunition > 0)
@@ -116,7 +116,7 @@
         <div class="box">
             Visa du représentant de la {{ strtoupper($bon->creator?->services->libelle) }} à l’enlèvement du matériel ci-dessus énuméré.<br>
             <b>Grade, nom, date et signature</b><br>
-            ...{{ strtoupper($bon->user?->name) }} 
+            ...{{ strtoupper($bon->user?->name) }}
                 {{ strtoupper($bon->user->prename ?? 'N/A') }}...<br><br>
             <b>Date: </b>{{ mb_convert_case(\Carbon\Carbon::parse($bon->date_bon)->translatedFormat('d F Y'), MB_CASE_TITLE, "UTF-8") }}
         </div>
@@ -163,7 +163,7 @@
             @endif
         @endforeach
 
-        {{-- Matériels spécifiques --}}
+        {{-- Optiques --}}
         @foreach ($bon->bonSpecifiques as $specifique)
             @if(!empty($specifique->materielSpecifique->num_serie))
                 <li>
@@ -173,7 +173,22 @@
                     <input type="checkbox" name="etat_specifique_{{ $specifique->id }}" value="mauvais" id="specifique_mauvais_{{ $specifique->id }}">
                     <label for="specifique_mauvais_{{ $specifique->id }}" style="color: red; font-weight: bold;">Mauvais</label>
 
-                    Matériel spécifique : {{ $specifique->materielSpecifique->num_serie }}
+                    Optiques : {{ $specifique->materielSpecifique->num_serie }}
+                </li>
+            @endif
+        @endforeach
+
+        {{-- Accessoires --}}
+        @foreach ($bon->bonAccessoires as $accessoire)
+            @if($accessoire->quant_bonaccessoire > 0)
+                <li>
+                    <input type="checkbox" name="etat_accessoire_{{ $accessoire->id }}" value="bon" id="accessoire_bon_{{ $accessoire->id }}">
+                    <label for="accessoire_bon_{{ $accessoire->id }}" style="color: green; font-weight: bold;">Bon</label>
+
+                    <input type="checkbox" name="etat_accessoire_{{ $accessoire->id }}" value="mauvais" id="accessoire_mauvais_{{ $accessoire->id }}">
+                    <label for="accessoire_mauvais_{{ $accessoire->id }}" style="color: red; font-weight: bold;">Mauvais</label>
+
+                    Accessoire : {{ $accessoire->accessoire->nom_access ?? 'inconnu' }} - Quantité : {{ $accessoire->quant_bonaccessoire }}
                 </li>
             @endif
         @endforeach
@@ -188,7 +203,7 @@
                     <input type="checkbox" name="etat_chargeur_{{ $chargeur->id }}" value="mauvais" id="chargeur_mauvais_{{ $chargeur->id }}">
                     <label for="chargeur_mauvais_{{ $chargeur->id }}" style="color: red; font-weight: bold;">Mauvais</label>
 
-                    Chargeur de calibre {{ $chargeur->chargeur->calibre->nomCalibrearme ?? 'inconnu' }} : 
+                    Chargeur de calibre {{ $chargeur->chargeur->calibre->nomCalibrearme ?? 'inconnu' }} :
                     Quantité - {{ $chargeur->quant_bonchargeur }}
                 </li>
             @endif
@@ -204,7 +219,7 @@
                     <input type="checkbox" name="etat_munition_{{ $munition->id }}" value="mauvais" id="munition_mauvais_{{ $munition->id }}">
                     <label for="munition_mauvais_{{ $munition->id }}" style="color: red; font-weight: bold;">Mauvais</label>
 
-                    Munition de calibre {{ $munition->munition->calibre->nomCalibrearme ?? 'inconnu' }} : 
+                    Munition de calibre {{ $munition->munition->calibre->nomCalibrearme ?? 'inconnu' }} :
                     Quantité - {{ $munition->quant_bonmunition }}
                 </li>
             @endif

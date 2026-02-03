@@ -35,19 +35,19 @@ class MaterielspecifiqueController extends Controller
     public function store(StoreMaterielspecifiqueRequest $request)
     {
          $data = $request->validated();
-    
+
         // Vérification facultative pour éviter les doublons
-        if (Materielspecifique::where('nomMat', $data['nomMat'])->exists()) {
-            return back()->withErrors(['nomMat' => 'Ce materiel existe déjà.'])->withInput();
+        if (Materielspecifique::where('num_serie', $data['num_serie'])->exists()) {
+            return back()->withErrors(['num_serie' => 'Ce materiel existe déjà.'])->withInput();
         }
-    
+
         Materielspecifique::create([
             'nomMat' => $data['nomMat'],
             'num_serie' => $data['num_serie'],
         ]);
-    
+
         return redirect()->route('utilisateur.materielspecifiques.index')->with('success', 'Materiel specifiques créé avec succès.');
-    
+
     }
 
     /**
@@ -76,11 +76,11 @@ class MaterielspecifiqueController extends Controller
          $materielspecifique->update([
         'nomMat' => $request->nomMat,
         'num_serie' => $request->num_serie,
-        
+
     ]);
 
     return redirect()->route('utilisateur.materielspecifiques.index')->with('success', 'Materiel specifiques mis à jour avec succès.');
-   
+
     }
 
     /**

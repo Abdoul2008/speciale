@@ -4,7 +4,7 @@
 
 				<div class="">
 					<div class="main-menu-header">
-						<img class="img-radius" src="{{asset('assets/images/user/avatar-2.jpg')}}" alt="User-Profile-Image">
+						<img class="img-radius" src="{{asset('assets/images/unite.JPG')}}" alt="User-Profile-Image">
 
 						<div class="user-details">
 							<span>{{ Auth::user()->name }}</span>
@@ -14,7 +14,7 @@
 					</div>
 					<div class="collapse" id="nav-user-link">
 						<ul class="list-unstyled">
-							<li class="list-group-item"><a href="{{ route('admin.profil.create') }}"><i class="feather icon-user m-r-5"></i>View Profile</a></li>
+							<li class="list-group-item"><a href="{{ route('admin.profil.create') }}"><i class="feather icon-user m-r-5"></i>Profile</a></li>
 							<li class="list-group-item"><a href="#!"><i class="feather icon-settings m-r-5"></i>Settings</a></li>
                             <li>
                                 <form method="POST" action="{{ route('logout') }}" class="d-inline">
@@ -41,6 +41,12 @@
                     @can('Gestion Parc Autos')
 					<li class="nav-item pcoded-menu-caption">
 						<label>Parc automobile</label>
+					</li>
+					<li class="nav-item">
+					    <a href="{{ route('utilisateur.parc-auto.recherche') }}" class="nav-link">
+					        <span class="pcoded-micon"><i class="fas fa-search"></i></span>
+					        <span class="pcoded-mtext">Recherche Avancée</span>
+					    </a>
 					</li>
                     @can('Gestion vehicules')
 					<li class="nav-item pcoded-hasmenu">
@@ -121,6 +127,74 @@
 					</li>
                     @endcan
                     @endcan
+                    @can('CDU')
+                    <li class="nav-item pcoded-menu-caption">
+						<label>Commandant Unité</label>
+					</li>
+
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link ">
+                            <span class="pcoded-micon"><i class="fas fa-check-double mr-2 text-lg"></i></span>
+                            <span class="pcoded-mtext">CDU - Validation</span>
+                            @if(isset($besoinsEnAttenteCDU) && $besoinsEnAttenteCDU > 0)
+                                <span class="badge badge-danger ml-2">{{ $besoinsEnAttenteCDU }}</span>
+                            @endif
+                        </a>
+						<ul class="pcoded-submenu">
+                            @can('voir CDU')
+							<li>
+                                <a href="{{ route('cdu.besoins.index') }}">
+                                    États de Besoins
+                                    @if(isset($besoinsEnAttenteCDU) && $besoinsEnAttenteCDU > 0)
+                                        <span class="badge badge-danger float-right">{{ $besoinsEnAttenteCDU }}</span>
+                                    @endif
+                                </a>
+                            </li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
+                    @can('Trésorier')
+                    <li class="nav-item pcoded-menu-caption">
+						<label>Trésorier</label>
+					</li>
+
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link ">
+                            <span class="pcoded-micon"><i class="fas fa-money-check-alt mr-2 text-lg"></i></span>
+                            <span class="pcoded-mtext">Trésorier - Besoins</span>
+                            @if(isset($besoinsValidesTresorier) && $besoinsValidesTresorier > 0)
+                                <span class="badge badge-danger ml-2">{{ $besoinsValidesTresorier }}</span>
+                            @endif
+                        </a>
+						<ul class="pcoded-submenu">
+                            @can('voir besoins validés')
+							<li>
+                                <a href="{{ route('tresorier.besoins.index') }}">
+                                    États Validés
+                                </a>
+                            </li>
+                            @endcan
+                            @can('voir paiements validés')
+							<li>
+                                <a href="{{ route('tresorier.paiements.valides') }}">
+                                    Paiements Validés
+                                </a>
+                            </li>
+                            @endcan
+						</ul>
+					</li>
+
+                    @can('Gestion Clôture Exercice')
+                    <li class="nav-item">
+                        <a href="{{ route('cloture-annee.index') }}" class="nav-link ">
+                            <span class="pcoded-micon"><i class="fas fa-lock mr-2 text-lg"></i></span>
+                            <span class="pcoded-mtext">Clôture d'Année</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @endcan
+
                     @can('Gestion Parc Informatiques')
                     <li class="nav-item pcoded-menu-caption">
 						<label>Parc Informatique</label>
@@ -138,10 +212,126 @@
 						</ul>
 					</li>
                     @endcan
+                    @can('Maintenance Informatique')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-tools mr-2 text-lg"></i></span><span class="pcoded-mtext">Maintenance Informatique</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer Maintenance Informatique')
+							<li><a href="{{ route('utilisateur.maintenance-informatique.create') }}">Nouvelle Maintenance</a></li>
+                            @endcan
+                            @can('liste Maintenance Informatique')
+							<li><a href="{{ route('utilisateur.maintenance-informatique.index') }}">Historique</a></li>
+                            @endcan
+						</ul>
+					</li>
                     @endcan
+                    @can('Caractéristiques Matériel Informatique')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-microchip mr-2 text-lg"></i></span><span class="pcoded-mtext">Caractéristiques PC</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer Caractéristiques Matériel Informatique')
+							<li><a href="{{ route('utilisateur.caracteristiques.create') }}">Ajouter</a></li>
+                            @endcan
+                            @can('liste Caractéristiques Matériel Informatique')
+							<li><a href="{{ route('utilisateur.caracteristiques.index') }}">Liste</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
+                    @can('Affectations Informatique')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-exchange-alt mr-2 text-lg"></i></span><span class="pcoded-mtext">Affectations</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer Affectations Informatique')
+							<li><a href="{{ route('utilisateur.affectation-informatiques.create') }}">Créer</a></li>
+                            @endcan
+                            @can('liste Affectations Informatique')
+							<li><a href="{{ route('utilisateur.affectation-informatiques.index') }}">Liste</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
+                    @can('Gestion Etat besoins informatiques')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-file-alt mr-2 text-lg"></i></span><span class="pcoded-mtext">État de Besoins</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer Etat besoins informatiques')
+							<li><a href="{{ route('utilisateur.besoinsinformatiques.create') }}">Créer</a></li>
+                            @endcan
+                            @can('liste Etat besoins informatiques')
+							<li><a href="{{ route('utilisateur.besoinsinformatiques.index') }}">Liste</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan                    @endcan
+
+                    @can('Gestion Parc Transmission')
+                    <li class="nav-item pcoded-menu-caption">
+						<label>Parc Transmission</label>
+					</li>
+                    @can('Materiel Transmission')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-broadcast-tower mr-2 text-lg"></i></span><span class="pcoded-mtext">Matériel Transmission</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer Materiel Transmission')
+							<li><a href="{{ route('utilisateur.transmissions.create') }}">Créer</a></li>
+                            @endcan
+                            @can('liste Materiel Transmission')
+							<li><a href="{{ route('utilisateur.transmissions.index') }}">Liste</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
+                    @can('Affectations Transmission')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-exchange-alt mr-2 text-lg"></i></span><span class="pcoded-mtext">Affectations</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer Affectations Transmission')
+							<li><a href="{{ route('utilisateur.affectation-transmissions.create') }}">Créer</a></li>
+                            @endcan
+                            @can('liste Affectations Transmission')
+							<li><a href="{{ route('utilisateur.affectation-transmissions.index') }}">Liste</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
+                    @can('Maintenance Transmission')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-tools mr-2 text-lg"></i></span><span class="pcoded-mtext">Maintenance Transmission</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer Maintenance Transmission')
+							<li><a href="{{ route('utilisateur.maintenance-transmission.create') }}">Nouvelle Maintenance</a></li>
+                            @endcan
+                            @can('liste Maintenance Transmission')
+							<li><a href="{{ route('utilisateur.maintenance-transmission.index') }}">Historique</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
+                    @can('Etat Besoin Transmission')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-clipboard-list mr-2 text-lg"></i></span><span class="pcoded-mtext">État de Besoin</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer Etat Besoin Transmission')
+							<li><a href="{{ route('utilisateur.besoins-transmissions.create') }}">Créer</a></li>
+                            @endcan
+                            @can('liste Etat Besoin Transmission')
+							<li><a href="{{ route('utilisateur.besoins-transmissions.index') }}">Liste</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
+                    @endcan
+
                     @can('Gestion Parc Armements')
                     <li class="nav-item pcoded-menu-caption">
 						<label>Parc Armement</label>
+					</li>
+                    <li class="nav-item">
+						<a href="{{ route('utilisateur.parc-armement.recherche') }}" class="nav-link">
+							<span class="pcoded-micon"><i class="fas fa-search"></i></span>
+							<span class="pcoded-mtext">Recherche Avancée</span>
+						</a>
 					</li>
                     @can('Gestion armes')
 					<li class="nav-item pcoded-hasmenu">
@@ -156,9 +346,25 @@
 						</ul>
 					</li>
                     @endcan
+                    @can('Gestion accessoires')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-puzzle-piece mr-2 text-lg"></i></span><span class="pcoded-mtext">Accessoires</span></a>
+						<ul class="pcoded-submenu">
+                            @can('créer accessoires')
+							<li><a href="{{ route('utilisateur.accessoires.create') }}">Créer</a></li>
+                            @endcan
+                            @can('liste accessoires')
+							<li><a href="{{ route('utilisateur.accessoires.index') }}">Liste</a></li>
+                            @endcan
+                            @can('Approvisionement Accessoires')
+							<li><a href="{{ route('utilisateur.accessoires.approve') }}">➕ Approvisionner</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
                     @can('Gestion materiel specifique')
 					<li class="nav-item pcoded-hasmenu">
-						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-binoculars mr-2 text-lg"></i></span><span class="pcoded-mtext">Mteriel Specifique</span></a>
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-binoculars mr-2 text-lg"></i></span><span class="pcoded-mtext">Optiques</span></a>
 						<ul class="pcoded-submenu">
                             @can('créer matériel spécifique')
 							<li><a href="{{ route('utilisateur.materielspecifiques.create') }}">Créer</a></li>
@@ -240,7 +446,103 @@
 						</ul>
 					</li>
                     @endcan
+                    @can('Gestion maintenances armes')
+					<li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-tools mr-2 text-lg"></i></span><span class="pcoded-mtext">Maintenances</span></a>
+						<ul class="pcoded-submenu">
+							<li><a href="{{ route('utilisateur.maintenance-armes.create') }}">Créer</a></li>
+							<li><a href="{{ route('utilisateur.maintenance-armes.index') }}">Liste</a></li>
+						</ul>
+					</li>
                     @endcan
+                    @endcan
+
+                    @can('Gestion Parc Casernement')
+                    <li class="nav-item pcoded-menu-caption">
+						<label>Parc Casernement</label>
+					</li>
+                    <li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link ">
+                            <span class="pcoded-micon"><i class="fas fa-exclamation-triangle mr-2 text-lg"></i></span>
+                            <span class="pcoded-mtext">Gestion des Pannes</span>
+                        </a>
+						<ul class="pcoded-submenu">
+                            @can('créer Panne')
+							<li><a href="{{ route('pannes.create') }}">➕ Déclarer une Panne</a></li>
+                            @endcan
+                            @can('liste Panne')
+							<li><a href="{{ route('pannes.index') }}">📋 Liste des Pannes</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    <li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link ">
+                            <span class="pcoded-micon"><i class="fas fa-clipboard-list mr-2 text-lg"></i></span>
+                            <span class="pcoded-mtext">Besoins Casernement</span>
+                        </a>
+						<ul class="pcoded-submenu">
+                            @can('créer Besoins Casernement')
+							<li><a href="{{ route('utilisateur.besoins-casernement.create') }}">➕ Créer</a></li>
+                            @endcan
+                            @can('liste Besoins Casernement')
+							<li><a href="{{ route('utilisateur.besoins-casernement.index') }}">📋 Liste</a></li>
+                            @endcan
+						</ul>
+					</li>
+                    @endcan
+
+                    @canany(['mission.view', 'mission.create'])
+                    <li class="nav-item pcoded-menu-caption">
+						<label>Gestion des Missions</label>
+					</li>
+                    <li class="nav-item pcoded-hasmenu">
+						<a href="#!" class="nav-link ">
+                            <span class="pcoded-micon"><i class="fas fa-tasks mr-2"></i></span>
+                            <span class="pcoded-mtext">Missions</span>
+                        </a>
+						<ul class="pcoded-submenu">
+                            @can('mission.view')
+							<li><a href="{{ route('missions.index') }}">📋 Liste des Missions</a></li>
+                            @endcan
+                            @can('mission.create')
+							<li><a href="{{ route('missions.create') }}">➕ Nouvelle Mission</a></li>
+                            @endcan
+
+						</ul>
+					</li>
+                    @endcanany
+                    @can('mission.mes-demandes')
+							<li>
+                                <a href="{{ route('missions.mes-demandes') }}">
+                                    📦 Demandes Mission
+                                    @php
+                                        $typeParc = null;
+                                        if (auth()->user()->hasRole('Admin_parc_informatique')) {
+                                            $typeParc = 'informatique';
+                                        } elseif (auth()->user()->hasRole('Admin_parc_auto')) {
+                                            $typeParc = 'auto';
+                                        } elseif (auth()->user()->hasRole('Admin_parc_armement')) {
+                                            $typeParc = 'armement';
+                                        } elseif (auth()->user()->hasRole('Admin_parc_transmission')) {
+                                            $typeParc = 'transmission';
+                                        } elseif (auth()->user()->hasRole('Admin_parc_casernement')) {
+                                            $typeParc = 'casernement';
+                                        }
+
+                                        $demandesEnAttente = 0;
+                                        if ($typeParc) {
+                                            $demandesEnAttente = \App\Models\MissionDemande::where('type_parc', $typeParc)
+                                                ->where('statut', 'en_attente')
+                                                ->count();
+                                        }
+                                    @endphp
+                                    @if($demandesEnAttente > 0)
+                                        <span class="badge badge-danger">{{ $demandesEnAttente }}</span>
+                                    @endif
+                                </a>
+                            </li>
+                            @endcan
+
 
                     @auth
 					<li class="nav-item pcoded-menu-caption">
@@ -261,7 +563,7 @@
 					<li class="nav-item pcoded-menu-caption">
 					    <label>OPTION GENERALE</label>
 					</li>
-                    @can('Gestion etat_besoins armement')
+                    {{-- @can('Gestion etat_besoins armement') --}}
 					<li class="nav-item pcoded-hasmenu">
 						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-file-alt me-2 mr-2 text-lg"></i></span><span class="pcoded-mtext">Options</span></a>
 						<ul class="pcoded-submenu">
@@ -283,6 +585,9 @@
                             @can('Gerer types informatique')
 							<li><a href="{{ route('admin.typeinfos.index') }}">Types Materiel Informatique</a></li>
                             @endcan
+                            @can('Gerer types transmission')
+							<li><a href="{{ route('admin.typetransmissions.index') }}">Types Materiel Transmission</a></li>
+                            @endcan
                             @can('Gerer typearmes')
 							<li><a href="{{ route('admin.typearmes.index') }}">Types Armes</a></li>
                             @endcan
@@ -295,6 +600,9 @@
                             @can('Gerer categories')
 							<li><a href="{{ route('admin.categories.index') }}">Categorie Armes</a></li>
                             @endcan
+                            @can('Gerer categories munitions')
+							<li><a href="{{ route('admin.categorie_munitions.index') }}">Categorie Munitions</a></li>
+                            @endcan
                             @can('Gerer grades')
 							<li><a href="{{ route('admin.grades.index') }}">Grades</a></li>
                             @endcan
@@ -303,7 +611,7 @@
                             @endcan
 						</ul>
 					</li>
-                    @endcan
+                    {{-- @endcan --}}
                     @endcan
 
                     @can('Gestion parametres')
@@ -323,7 +631,7 @@
 							<li><a href="{{ route('admin.users.index') }}">Utilisateurs</a></li>
                             @endcan
                             @can('Historiques activite')
-							<li><a href="{{ route('admin.users.index') }}">Historiques</a></li>
+							<li><a href="{{ route('admin.activities.index') }}">Historiques</a></li>
                             @endcan
                         </ul>
                     </li>
@@ -334,7 +642,7 @@
 					<li class="nav-item pcoded-hasmenu">
 						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="fas fa-file-alt me-2 mr-2 text-lg"></i></span><span class="pcoded-mtext">Pages</span></a>
 						<ul class="pcoded-submenu">
-					        <li><a href="admin.profil.create">Mon profil</a></li>
+					        <li><a href="{{ route('admin.profil.create') }}">Mon profil</a></li>
                             <li>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
@@ -362,3 +670,52 @@
 			</div>
 		</div>
 	</nav>
+
+	<script>
+		// Gérer les clics sur les liens de menu pour ouvrir/fermer
+		document.querySelectorAll('.pcoded-hasmenu > .nav-link').forEach(link => {
+			link.addEventListener('click', function(e) {
+				e.preventDefault();
+				e.stopPropagation(); // Empêcher le click de remonter au document
+
+				const parent = this.closest('.pcoded-hasmenu');
+				const submenu = parent.querySelector('.pcoded-submenu');
+
+				// Fermer les autres menus
+				document.querySelectorAll('.pcoded-hasmenu').forEach(item => {
+					if (item !== parent) {
+						item.classList.remove('pcoded-trigger', 'active');
+						const subm = item.querySelector('.pcoded-submenu');
+						if (subm) subm.style.display = 'none';
+					}
+				});
+
+				// Ouvrir/Fermer le menu actuel
+				if (parent.classList.contains('pcoded-trigger')) {
+					parent.classList.remove('pcoded-trigger', 'active');
+					if (submenu) submenu.style.display = 'none';
+				} else {
+					parent.classList.add('pcoded-trigger', 'active');
+					if (submenu) submenu.style.display = 'block';
+				}
+			});
+		});
+
+		// Fermer le menu déroulant du sidebar quand on clique ailleurs
+		document.addEventListener('click', function(event) {
+			// Ne fermer que si le clic n'est pas dans la navbar
+			const navbar = document.querySelector('.pcoded-navbar');
+			if (navbar && navbar.contains(event.target)) {
+				return;
+			}
+
+			// Fermer tous les menus ouverts
+			document.querySelectorAll('.pcoded-hasmenu.pcoded-trigger').forEach(item => {
+				item.classList.remove('pcoded-trigger', 'active');
+				const submenu = item.querySelector('.pcoded-submenu');
+				if (submenu) submenu.style.display = 'none';
+			});
+		});
+	</script>
+
+

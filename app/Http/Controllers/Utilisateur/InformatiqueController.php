@@ -89,7 +89,7 @@ Activity::create([
 }
 
 
-    
+
 
     /**
      * Display the specified resource.
@@ -114,8 +114,7 @@ Activity::create([
     public function edit(Informatique $informatique)
     {
         $typeinfos = TypeInfo::all();
-        $user = Auth::user();
-        $services = $user->services;
+        $services = Service::orderBy('nom')->get();
         Activity::create([
             'user_id' => auth()->id(),
             'action' => 'Modification de materiel informatique',
@@ -149,10 +148,10 @@ public function update(UpdateInformatiqueRequest $request, $id)
     $informatique->update([
         'numero_serie'   => $request->numero_serie,
         'designation'  => $request->designation,
+        'marque'  => $request->marque,
+        'modele'  => $request->modele,
         'service_id'       => $request->service_id,
-        'tailecran'        => $request->tailecran,
-        'modelecran'        => $request->modelecran,
-        'type_info_id'          => $request->typeinfo_id,
+        'type_info_id'          => $request->type_info_id,
         'couleur'          => $request->couleur,
         'provenance'       => $request->provenance,
         'etat'             => $request->etat,
@@ -170,7 +169,7 @@ Activity::create([
     return to_route('utilisateur.informatiques.index')->with('success', 'Materiel informatique mis à jour avec succès');
 }
 
-    
+
 
     /**
      * Remove the specified resource from storage.
@@ -186,5 +185,5 @@ Activity::create([
         return back()->with('error', 'Materiel informatique supprimer avec succès');
     }
 
-    
+
 }

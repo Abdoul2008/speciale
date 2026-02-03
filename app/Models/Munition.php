@@ -74,5 +74,20 @@ class Munition extends Model
         return $this->hasMany(ReintegrerMunition::class);
     }
 
-
+    public function categorie()
+    {
+        return $this->belongsTo(
+            CategorieMunition::class,
+            'cat_munition', // clé étrangère dans munitions
+            'id'            // clé primaire dans categorie_munitions
+        );
+    }
+    public function calibrecat()
+    {
+        return $this->belongsTo(
+            CallibreCat::class,
+            'calibre_id', // clé étrangère dans munitions
+            'id'            // clé primaire dans categorie_munitions
+        );
+    }
 }

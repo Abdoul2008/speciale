@@ -11,7 +11,7 @@
                     <label for="arme" class="text-dark">N° Série</label>
                     <select id="arme" name="armes[]" class="form-control selectpicker" data-live-search="true" multiple>
                         @foreach ($armes as $arme)
-                            <option value="{{ $arme->id }}" 
+                            <option value="{{ $arme->id }}"
                                 {{ in_array($arme->id, $bon->armes->pluck('id')->toArray()) ? 'selected' : '' }}>
                                 {{ $arme->numero_serie }} - {{ $arme->marquearmes->nomMarquearme }}
                             </option>
@@ -28,7 +28,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header bg-warning text-white">
-                <h5 class="modal-title">Bon des Matériels Spécifiques</h5>
+                <h5 class="modal-title">Bon des Optiques</h5>
                 <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
             </div>
             <div class="modal-body">
@@ -36,7 +36,7 @@
                     <label for="mat" class="text-dark font-weight-bold">N° Série</label>
                     <select id="mat" name="materielspecifiques[]" class="form-control selectpicker" data-live-search="true" multiple>
                         @foreach ($materielspecifiques as $mat)
-                            <option value="{{ $mat->id }}" 
+                            <option value="{{ $mat->id }}"
                                 {{ in_array($mat->id, $bon->materielspecifiques->pluck('id')->toArray()) ? 'selected' : '' }}>
                                 {{ $mat->num_serie }} - {{ $mat->nomMat }}
                             </option>
@@ -63,7 +63,7 @@
                                 <select name="chargeurs[{{ $i }}][chargeur_id]" class="form-control text-success" >
                                     <option value="">-- Sélectionner un chargeur --</option>
                                     @foreach ($chargeurs as $ch)
-                                        <option value="{{ $ch->id }}" 
+                                        <option value="{{ $ch->id }}"
                                             {{ $chargeur->id == $ch->id ? 'selected' : '' }}>
                                             {{ $ch->calibre->nomCalibrearme }} (Qte:{{ $ch->quant_chargeur }})
                                         </option>
@@ -125,7 +125,7 @@
                                     @endforeach
                                 </select>
 
-                                <input type="number" name="munitions[{{ $i }}][quant_bonmunition]" min="1" 
+                                <input type="number" name="munitions[{{ $i }}][quant_bonmunition]" min="1"
                                     value="{{ $munition->pivot->quant_bonmunition }}"
                                     class="form-control text-white" style="width: 15%; background-color: rgb(23, 187, 228); color: white;">
 
@@ -145,7 +145,7 @@
                                     <option value="">-- Sélectionnez d'abord un calibre --</option>
                                 </select>
 
-                                <input type="number" name="munitions[0][quant_bonmunition]" min="1" 
+                                <input type="number" name="munitions[0][quant_bonmunition]" min="1"
                                     class="form-control" style="width: 15%; background-color: rgb(23, 187, 228); color: white;">
 
                                 <button type="button" class="btn btn-danger btn-sm btn-remove-line">-</button>

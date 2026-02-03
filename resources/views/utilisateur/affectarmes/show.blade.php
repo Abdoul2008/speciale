@@ -7,13 +7,13 @@
 <!--End topbar header-->
 
 <div class="clearfix"></div>
-    
+
 <div class="content-wrapper">
     <div class="container-fluid">
 
 <div class="container mt-4">
     <h4 class="mb-4">Réintégration - Affectation N° {{ $affectarme->ordre }}</h4>
-    
+
     <form action="{{ route('utilisateur.affectarmemas.reintegrer', $affectarme->id) }}" method="POST">
         @csrf
         <div class="row">
@@ -35,8 +35,8 @@
                     {{-- Observation affichée une seule fois --}}
                     <div class="form-group mt-3">
                         <label for="observation">Observation</label>
-                        <input type="text" name="observation" id="observation" 
-                            value="{{ old('observation') }}" class="form-control" 
+                        <input type="text" name="observation" id="observation"
+                            value="{{ old('observation') }}" class="form-control"
                             placeholder="Observation Réintégration">
                         @error('observation')
                             <small class="text-danger">{{ $message }}</small>
@@ -67,8 +67,8 @@
                     <div class="col-md-6">
                     <div class="form-group">
                         <label for="observation">Observation</label>
-                        <input type="text" name="observation" id="observation" 
-                            value="{{ old('observation') }}" class="form-control" 
+                        <input type="text" name="observation" id="observation"
+                            value="{{ old('observation') }}" class="form-control"
                             placeholder="Observation Reintegration">
                         @error('observation')
                             <small class="text-danger">{{ $message }}</small>
@@ -101,7 +101,7 @@
                         <div class="form-group">
                             {{-- Vérifie que la relation "munition" existe --}}
                             @if(isset($munition->munition) && $munition->munition)
-                                <label>Catégorie: {{ $munition->munition->cat_munition }}</label>
+                                <label>Catégorie: {{ $munition->munition->categorie->nom_cat_munition ?? 'N/A' }}</label>
                             @else
                                 <label class="text-danger">Erreur : relation 'munition' manquante sur affectmunition #{{ $munition->id ?? '?' }}</label>
                             @endif
@@ -120,8 +120,8 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="observation">Observation</label>
-                            <input type="text" name="observation" id="observation" 
-                                value="{{ old('observation') }}" class="form-control" 
+                            <input type="text" name="observation" id="observation"
+                                value="{{ old('observation') }}" class="form-control"
                                 placeholder="Observation Reintegration">
                             @error('observation')
                                 <small class="text-danger">{{ $message }}</small>
@@ -142,7 +142,7 @@
             <div class="col-md-6">
         <!-- Matériels spécifiques -->
         <div class="card mb-4">
-            <div class="card-header">Matériels spécifiques affectés</div>
+            <div class="card-header">Matériels Optiques</div>
             <div class="card-body">
                 @if($affectarme->affectspecifique->isNotEmpty())
                     @foreach($affectarme->affectspecifique as $item)
@@ -172,7 +172,32 @@
                         @enderror
                     </div>
                 @else
-                    <p>Aucun matériel spécifique affecté.</p>
+                    <p>Aucun Optiques affecté.</p>
+                @endif
+            </div>
+        </div>
+
+        <div class="col-md-6">
+        <!-- Accessoires -->
+        <div class="card mb-3">
+            <div class="card-header">Accessoires affectés</div>
+            <div class="card-body">
+                @if($affectarme->affectaccessoire->isNotEmpty())
+                    @foreach($affectarme->affectaccessoire as $item)
+                        <div class="form-group">
+                            <label>
+                                {{ $item->accessoire->nom_access ?? 'Accessoire inconnu' }} (max: {{ $item->quant_affectaccessoire }})
+                            </label>
+                            <input type="number"
+                                name="accessoires[{{ $item->accessoire_id }}]"
+                                class="form-control"
+                                max="{{ $item->quant_affectaccessoire }}"
+                                min="0"
+                                placeholder="Quantité à réintégrer">
+                        </div>
+                    @endforeach
+                @else
+                    <p>Aucun accessoire affecté.</p>
                 @endif
             </div>
         </div>

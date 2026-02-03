@@ -7,7 +7,7 @@
 <!--End topbar header-->
 
 <div class="clearfix"></div>
-	
+
 <div class="content-wrapper">
     <div class="container-fluid">
         <div class="row">
@@ -18,11 +18,11 @@
                     {{ session('success') }}
                 </div>
             @endif
-            
+
             @if($errors->any())
                 <div id="error-message" class="alert alert-danger">{{ $errors->first() }}</div>
             @endif
-            
+
             @if(session('error'))
                 <div id="custom-error-message" class="alert alert-danger"
                      style="background-color: rgb(230, 15, 122); color: white; padding: 10px; border-radius: 5px;">
@@ -33,7 +33,15 @@
                         @can('créer modeles')
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Tableaux des Initale</div>
-                        </div>  
+                            <div>
+                                <a class="btn btn-success btn-round me-2" href="{{ route('admin.initiales.import.form') }}">
+                                    <i class="fa fa-upload"></i> Importer Excel
+                                </a>
+                                <a class="btn btn-primary btn-round" href="{{ route('admin.initiales.create') }}">
+                                    <i class="fa fa-plus"></i> Ajouter Initiale
+                                </a>
+                            </div>
+                        </div>
                         @endcan
                         <div class="table-responsive">
                             <table id="permissionsTable" class=" display table table-striped table-hover">
@@ -75,7 +83,7 @@
                                                     @can('modifier initiales')
                                                     <a class="dropdown-item text-warning" href="{{ route('admin.initiales.edit', $initiale->id) }}">
                                                         <i class="fas fa-edit"></i>
-                                                    </a>  
+                                                    </a>
                                                     @endcan
                                                     @can('show initiales')
                                                     <a  class="dropdown-item text-success"
@@ -94,9 +102,9 @@
                                                 </div>
                                             </div>
                                             @endcan
-                                        </td>                                        
-                                        
-                                        
+                                        </td>
+
+
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -106,7 +114,7 @@
                 </div>
             </div>
         </div>
-    </div>  
+    </div>
 </div>
   </div><!--End wrapper-->
 

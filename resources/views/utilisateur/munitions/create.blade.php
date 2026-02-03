@@ -42,8 +42,18 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="cat_munition">Catégorie de munition</label>
-                                        <input type="text" name="cat_munition" id="cat_munition" value="{{ old('cat_munition') }}" class="form-control" placeholder="Ex : Cartouche 7.62mm">
-                                        @error('cat_munition') <span class="text-sm text-danger">{{ $message }}</span> @enderror
+                                        <select name="cat_munition" id="cat_munition" class="form-control selectpicker">
+                                            <option value="">-- Choisir une catégorie --</option>
+                                            @foreach ($categoriesMunitions as $categorie)
+                                                <option value="{{ $categorie->id }}"
+                                                    {{ old('cat_munition') == $categorie->id ? 'selected' : '' }}>
+                                                    {{ $categorie->nom_cat_munition }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('cat_munition')
+                                            <span class="text-sm text-danger">{{ $message }}</span>
+                                        @enderror
                                     </div>
 
                                     <div class="form-group">
@@ -53,7 +63,7 @@
                                     </div>
                                      <div class="form-group">
                                         <label for="observe_numition">Observation</label>
-                                        <textarea name="observe_numition" id="observe_numition" class="form-control" 
+                                        <textarea name="observe_numition" id="observe_numition" class="form-control"
                                                   placeholder="Ajouter une observation">{{ old('observe_numition') }}</textarea>
                                         @error('observe_numition')
                                             <small class="text-danger">{{ $message }}</small>
@@ -63,17 +73,15 @@
 
                                 <!-- Colonne droite -->
                                 <div class="col-md-6">
+
                                     <div class="form-group">
                                         <label for="calibre_id">Calibre</label>
-                                        <select name="calibre_id" id="calibre_id" class="form-control selectpicker" data-live-search="true">
-                                            <option value="">-- Choisir --</option>
-                                            @foreach ($calibres as $calibre)
-                                                <option value="{{ $calibre->id }}" {{ old('calibre_id') == $calibre->id ? 'selected' : '' }}>
-                                                    {{ $calibre->nomCalibrearme }}
-                                                </option>
-                                            @endforeach
+                                        <select name="calibre_id" id="calibre_id" class="form-control" disabled>
+                                            <option value="">-- Choisir d'abord une catégorie --</option>
                                         </select>
-                                        @error('calibre_id') <span class="text-sm text-danger">{{ $message }}</span> @enderror
+                                        @error('calibre_id')
+                                            <span class="text-sm text-danger">{{ $message }}</span>
+                                        @enderror
                                     </div>
 
                                     <div class="form-group">
@@ -89,23 +97,12 @@
                                         @error('marquearme_id') <span class="text-sm text-danger">{{ $message }}</span> @enderror
                                     </div>
 
-                                    {{-- <div class="form-group">
-                                        <label for="observe_numition">Observation</label>
-                                        <input type="text" name="observe_numition" id="observe_numition" class="form-control" value="{{ old('observe_numition') }}" placeholder="Ex : Munition périmée, stock limité">
-                                        @error('observe_numition') <span class="text-sm text-danger">{{ $message }}</span> @enderror
-                                    </div> --}}
 
                                     <div class="form-group">
                                         <label for="quant_munition">Quantité munition</label>
                                         <input type="number" name="quant_munition" id="quant_munition" class="form-control" value="{{ old('quant_munition') }}" placeholder="quantité munition info...">
                                         @error('quant_munition') <span class="text-sm text-danger">{{ $message }}</span> @enderror
-                                    </div> 
-                                    {{-- <div class="form-group">
-                                        <label for="autre">Autre</label>
-                                        <input type="text" name="autre" id="autre" class="form-control" value="{{ old('autre') }}" placeholder="Autre info...">
-                                        @error('autre') <span class="text-sm text-danger">{{ $message }}</span> @enderror
-                                    </div> --}}
-                                </div>
+                                    </div>
                             </div>
 
                             <div class="text-right py-2">
@@ -119,7 +116,7 @@
                         @can('créer Munitions')
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Tableaux des munitions</div>
-                        </div>  
+                        </div>
                         @endcan
                         <div class="table-responsive">
                             <table id="permissionsTable" class=" display table table-striped table-hover">
@@ -136,10 +133,10 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($munitions as $munition)
-                                    <tr> 
-                                        <td>{{ $munition->cat_munition }}</td>
+                                    <tr>
+                                        <td>{{ $munition->categorie->nom_cat_munition ?? 'Non définie' }}</td>
                                         <td>{{ $munition->lot_fabrication }}</td>
-                                        <td>{{ $munition->calibre->nomCalibrearme ?? 'N/A'}}</td>
+                                        <td>{{ $munition->calibrecat->calibre_cat ?? 'N/A'}}</td>
                                         <td>{{ $munition->marquearme->nomMarquearme ?? 'N/A'}}</td>
                                         <td>{{ $munition->date_peremption ?? 'N/A'}}</td>
                                         <td>{{ $munition->observe_numition }}</td>
@@ -153,7 +150,7 @@
                                                     @can('modifier Munitions')
                                                     <a class="dropdown-item text-warning" href="{{ route('utilisateur.munitions.edit', $munition->id) }}">
                                                         <i class="fas fa-edit"></i>
-                                                    </a>  
+                                                    </a>
                                                     @endcan
                                                     @can('show Munitions')
                                                     <a  class="dropdown-item text-success"
@@ -172,9 +169,9 @@
                                                 </div>
                                             </div>
                                             @endcan
-                                        </td>                                        
-                                        
-                                        
+                                        </td>
+
+
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -186,5 +183,83 @@
 
     </div>
 </div>
+
+<script>
+$(document).ready(function () {
+
+    console.log('✅ Document ready');
+
+    $('#cat_munition').on('change', function () {
+
+        console.log('📌 Change détecté sur catégorie');
+
+        let categorieId = $(this).val();
+        let calibreSelect = $('#calibre_id');
+
+        console.log('➡ Catégorie sélectionnée :', categorieId);
+
+        // Reset calibre
+        calibreSelect.prop('disabled', true);
+        calibreSelect.html('<option value="">Chargement...</option>');
+
+        if (!categorieId) {
+            console.warn('⚠ Aucune catégorie sélectionnée');
+            calibreSelect.html('<option value="">-- Choisir d\'abord une catégorie --</option>');
+            return;
+        }
+
+        let url = "{{ route('utilisateur.calibres.by.categorie', ':categorieId') }}".replace(':categorieId', categorieId);
+        console.log('🌐 URL AJAX :', url);
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            dataType: 'json',
+
+            beforeSend: function () {
+                console.log('⏳ Requête AJAX envoyée');
+            },
+
+            success: function (data) {
+                console.log('✅ Réponse AJAX reçue');
+                console.log('📦 Données :', data);
+
+                calibreSelect.empty();
+                calibreSelect.append('<option value="">-- Choisir un calibre --</option>');
+
+                if (Array.isArray(data) && data.length > 0) {
+                    console.log('📊 Nombre de calibres :', data.length);
+
+                    $.each(data, function (index, calibre) {
+                        console.log('➕ Ajout calibre :', calibre);
+
+                        calibreSelect.append(
+                            '<option value="' + calibre.id + '">' + calibre.calibre_cat + '</option>'
+                        );
+                    });
+
+                    calibreSelect.prop('disabled', false);
+                } else {
+                    console.warn('⚠ Aucun calibre trouvé');
+                    calibreSelect.append('<option value="">Aucun calibre trouvé</option>');
+                }
+            },
+
+            error: function (xhr, status, error) {
+                console.error('❌ Erreur AJAX');
+                console.error('📄 Status :', status);
+                console.error('🧨 Error :', error);
+                console.error('📨 Réponse serveur :', xhr.responseText);
+
+                calibreSelect.html('<option value="">Erreur de chargement</option>');
+            }
+        });
+
+    });
+
+});
+</script>
+
+
 
 @endsection

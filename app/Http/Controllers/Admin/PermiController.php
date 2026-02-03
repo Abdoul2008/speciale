@@ -8,9 +8,11 @@ use App\Http\Requests\StorePermiRequest;
 use App\Http\Requests\UpdatePermiRequest;
 use App\Models\Activity;
 use App\Models\Permi;
+use App\Traits\ImportExcelTrait;
 
 class PermiController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -44,12 +46,12 @@ class PermiController extends Controller
     public function store(StorePermiRequest $request)
     {
         $data = $request->validated();
-    
+
         // Vérification facultative pour éviter les doublons
         if (Type::where('nomPermi', $data['nomPermi'])->exists()) {
             return back()->withErrors(['nomPermi' => 'Ce libellé existe déjà.'])->withInput();
         }
-    
+
         Type::create([
             'nomPermi' => $data['nomPermi'],
             'obsPermi' => $data['obsPermi'],
@@ -114,5 +116,40 @@ class PermiController extends Controller
             'description' => 'L’utilisateur supprime un permis de conduire',
         ]);
         return back()->with('error', 'Permis de conduire supprimer avec succès?');
+    }
+
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Permis de Conduire';
+    }
+
+    protected function getModelClass(): string
+    {
+        return Permi::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Nom du Permis', 'column' => 'nomPermi', 'example' => 'Permis B'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'nomPermi' => 'required|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.permis.index';
+    }
+
+    protected function checkDuplicate(array $data): bool
+    {
+        return Permi::where('nomPermi', $data['nomPermi'])->exists();
     }
 }

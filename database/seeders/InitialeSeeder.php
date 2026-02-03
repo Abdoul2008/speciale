@@ -14,11 +14,11 @@ class InitialeSeeder extends Seeder
     public function run(): void
     {
             DB::table('initiales')->insert([
-            'nom_cdt'    => 'Capitaine KABORE',
+            'nom_cdt'    => 'CDT KABORE',
             'nom_buro'   => 'Service Auto',
             'devise'     => 'La patrie ou la mort, nous vaincrons',
-            'minist1'    => 'Ministere de la Defense',
-            'minist2'    => 'et des anciens combattants',
+            'minist1'    => 'Ministere de la Guerre',
+            'minist2'    => 'et de la defense patriotique',
             'corps'      => 'Gendarmerie Nationale',
             'legion'     => 'Unite Speciale d\'Intervention',
             'pays'       => 'Burkina Faso',

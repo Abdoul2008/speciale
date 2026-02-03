@@ -75,17 +75,17 @@
 
 </head>
 <body>
-    
+
     <div class="header-section">
         <!-- Partie gauche -->
         <div>
 <div class="left-column">
-    <h4>{{ str_replace(' ', '   ',strtoupper($initiales->minist1)) }}</h4>
-    <h4>{{ str_replace(' ', '  ',strtoupper($initiales->minist2)) }}</h4>
-    <h4>{{ str_replace(' ', '         ',strtoupper($initiales->corps)) }}</h4>
-    <h4>{{ str_replace('-', '         -        ', strtoupper($initiales->autre)) }}</h4>
-    <h4>{{ strtoupper($initiales->legion) }}</h4>
-    
+                <h4>{{ str_replace(' ', '  ',strtoupper($initiales->minist1)) }}</h4>
+                <h4>{{ str_replace(' ', ' ',strtoupper($initiales->minist2)) }}</h4>
+                <h4>{{ str_replace(' ', '         ',strtoupper($initiales->corps)) }}</h4>
+                <h4>{{ str_replace('-', '         -        ', strtoupper($initiales->autre)) }}</h4>
+                <h4>{{ strtoupper($initiales->legion) }}</h4>
+
 </div>
 <div class="left-colum">
 @foreach($besoins->groupBy('numero_groupe') as $numero => $groupe)

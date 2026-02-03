@@ -7,7 +7,7 @@
 <!--End topbar header-->
 
 <div class="clearfix"></div>
-	
+
 <div class="content-wrapper">
     <div class="container-fluid">
         <div class="row">
@@ -18,11 +18,11 @@
                     {{ session('success') }}
                 </div>
             @endif
-            
+
             @if($errors->any())
                 <div id="error-message" class="alert alert-danger">{{ $errors->first() }}</div>
             @endif
-            
+
             @if(session('error'))
                 <div id="custom-error-message" class="alert alert-danger"
                      style="background-color: rgb(230, 15, 122); color: white; padding: 10px; border-radius: 5px;">
@@ -33,7 +33,7 @@
                         @can('créer Munitions')
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Tableaux des munitions</div>
-                        </div>  
+                        </div>
                         @endcan
                         <div class="table-responsive">
                             <table id="permissionsTable" class=" display table table-striped table-hover">
@@ -53,14 +53,15 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($munitions as $munition)
-                                    <tr> 
-                                        <td><a  class="dropdown-item text-sky-400"
-                                            href="{{route('utilisateur.munitioncomptes.edit', $munition->id)}}"> <i
-                                            class="fa fa-eye"></i>
-                                        </a></td>
-                                        <td>{{ $munition->cat_munition }}</td>
+                                    <tr>
+                                        <td>
+                                            <a class="text-primary" href="{{route('utilisateur.munitioncomptes.edit', $munition->id)}}">
+                                                <i class="fa fa-eye"></i> Voir
+                                            </a>
+                                        </td>
+                                        <td>{{ $munition->categorie->nom_cat_munition ?? 'Non définie' }}</td>
                                         <td>{{ $munition->lot_fabrication }}</td>
-                                        <td>{{ $munition->calibre->nomCalibrearme ?? 'N/A'}}</td>
+                                        <td>{{ $munition->calibrecat->calibre_cat ?? 'N/A'}}</td>
                                         <td>{{ $munition->marquearme->nomMarquearme ?? 'N/A'}}</td>
                                         <td>{{ $munition->date_peremption ?? 'N/A'}}</td>
                                         <td>{{ $munition->quant_munition ?? 'N/A'}}</td>
@@ -76,7 +77,7 @@
                                                     @can('modifier Munitions')
                                                     <a class="dropdown-item text-warning" href="{{ route('utilisateur.munitions.edit', $munition->id) }}">
                                                         <i class="fas fa-edit"></i>
-                                                    </a>  
+                                                    </a>
                                                     @endcan
                                                     @can('show Munitions')
                                                     <a  class="dropdown-item text-success"
@@ -95,9 +96,9 @@
                                                 </div>
                                             </div>
                                             @endcan
-                                        </td>                                        
-                                        
-                                        
+                                        </td>
+
+
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -107,7 +108,7 @@
                 </div>
             </div>
         </div>
-    </div>  
+    </div>
 </div>
   </div><!--End wrapper-->
 

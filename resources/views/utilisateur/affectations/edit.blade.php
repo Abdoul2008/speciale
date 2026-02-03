@@ -54,18 +54,21 @@
                                         @enderror
                                     </div>
                                     <div class="form-group">
-                                        <label for="vehicule">N° Chassis</label>
-                                        <select name="vehicule_id" id="vehicule" class="form-control selectpicker" data-live-search="true">
-                                            <option value="">-- Choisir --</option>
+                                        <label for="vehicule">N° Chassis <span class="text-muted">(Vous pouvez en sélectionner plusieurs)</span></label>
+                                        <select name="vehicule_id[]" id="vehicule" class="form-control selectpicker" data-live-search="true" multiple>
                                             @forelse ($vehicules as $vehicul)
-                                                <option value="{{ $vehicul->id }}" {{ old('vehicule_id', $affectation->vehicule_id) == $vehicul->id ? 'selected' : '' }}>
-                                                    {{ $vehicul->numero_chassis }}
+                                                <option value="{{ $vehicul->id }}"
+                                                    {{ $affectation->vehicules->pluck('id')->contains($vehicul->id) ? 'selected' : '' }}>
+                                                    {{ $vehicul->numero_chassis }} - {{ $vehicul->immatriculation }}
                                                 </option>
                                             @empty
                                                 <option value="">Aucune ligne</option>
                                             @endforelse
                                         </select>
                                         @error('vehicule_id')
+                                            <span class="text-sm text-danger">{{ $message }}</span>
+                                        @enderror
+                                        @error('vehicule_id.*')
                                             <span class="text-sm text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
@@ -92,7 +95,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="form-group py-2">
                                 <div class="text-right">
                                     <button type="submit" class="btn btn-warning">Mettre à jour</button>

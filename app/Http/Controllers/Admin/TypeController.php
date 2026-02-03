@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTypeRequest;
 use App\Http\Requests\UpdateTypeRequest;
 use App\Models\Activity;
+use App\Traits\ImportExcelTrait;
 
 class TypeController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -105,5 +107,42 @@ class TypeController extends Controller
         ]);
 
         return back()->with('error', 'Type supprimé avec succès.');
+    }
+
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Types de Véhicules';
+    }
+
+    protected function getModelClass(): string
+    {
+        return Type::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Nom du Type', 'column' => 'nomT', 'example' => 'Voiture de Tourisme'],
+            ['label' => 'Observation', 'column' => 'obsT', 'example' => '4 places'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'nomT' => 'required|string|max:255',
+            'obsT' => 'nullable|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.types.index';
+    }
+
+    protected function checkDuplicate(array $data): bool
+    {
+        return Type::where('nomT', $data['nomT'])->exists();
     }
 }

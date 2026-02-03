@@ -29,6 +29,9 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Créer une arme</div>
+                            <a href="{{ route('utilisateur.armes.import') }}" class="btn btn-info btn-sm">
+                                <i class="fa fa-upload"></i> Importer des données
+                            </a>
                         </div>
                         <hr>
 
@@ -54,7 +57,7 @@
                                 </div>
                             <div class="row">
                                 <!-- Colonne de gauche -->
-                                
+
 
                                 <div class="col-md-6">
                                     <div class="form-group">
@@ -124,7 +127,7 @@
                                 </div>
 
                                 <!-- Colonne de droite -->
-                                <div class="col-md-6">                            
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="etat">État</label>
                                         <select name="etat" id="etat" class="form-control">
@@ -149,7 +152,7 @@
 
                                     <div class="form-group">
                                         <label for="date_creation">Date création</label>
-                                        <input type="date" name="date_creation" id="date_creation" 
+                                        <input type="date" name="date_creation" id="date_creation"
                                                value="{{ old('date_creation', date('Y-m-d')) }}" class="form-control">
                                         @error('date_creation')
                                             <small class="text-danger">{{ $message }}</small>
@@ -162,12 +165,12 @@
                                         @error('observation')<span class="text-sm text-danger">{{ $message }}</span>@enderror
                                     </div>
 
-                                    
+
 
                                 </div>
                             </div>
 
-                            
+
 
                             <div class="form-group py-2">
                                 <div class="text-right">
@@ -207,15 +210,15 @@
                                             @else
                                                 N/A
                                             @endif
-                                        </td> 
+                                        </td>
                                         <td>{{ $arme->numero_serie }}</td>
                                         <td>{{ $arme->categories->nomCategorie ?? 'N/A' }}</td>
                                         <td>{{ $arme->marquearmes->nomMarquearme ?? 'N/A' }}</td>
                                         <td>{{ $arme->typearmes->nomTypearme ?? 'N/A' }}</td>
                                         <td>{{ $arme->calibres->nomCalibrearme ?? 'N/A' }}</td>
                                         <td>{{ $arme->etat }}</td>
-                                        <td>{{ \Carbon\Carbon::parse($arme->date_creation)->format('d/m/Y') }}</td> 
-                                        <!-- Colonne photo -->                                   
+                                        <td>{{ \Carbon\Carbon::parse($arme->date_creation)->format('d/m/Y') }}</td>
+                                        <!-- Colonne photo -->
                                         <td>
                                             @can('action Armes')
                                             <div class="dropdown">
@@ -226,7 +229,7 @@
                                                     @can('modifier Armes')
                                                     <a class="dropdown-item text-warning" href="{{ route('utilisateur.armes.edit', $arme->id) }}">
                                                         <i class="fas fa-edit"></i>
-                                                    </a>  
+                                                    </a>
                                                     @endcan
                                                     @can('show Armes')
                                                     <a  class="dropdown-item text-success"
@@ -245,9 +248,9 @@
                                                 </div>
                                             </div>
                                             @endcan
-                                        </td>                                        
-                                        
-                                        
+                                        </td>
+
+
                                     </tr>
                                     @endforeach
                                 </tbody>

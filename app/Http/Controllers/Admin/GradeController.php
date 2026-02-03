@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateGradeRequest;
 use App\Models\Activity;
 use App\Models\Grade;
+use App\Traits\ImportExcelTrait;
 
 class GradeController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -43,12 +45,12 @@ class GradeController extends Controller
     public function store(StoreGradeRequest $request)
     {
         $data = $request->validated();
-    
+
         // Vérification facultative pour éviter les doublons
         if (Grade::where('libelleGrade', $data['libelleGrade'])->exists()) {
             return back()->withErrors(['libelle' => 'Ce libellé existe déjà.'])->withInput();
         }
-    
+
         Grade::create([
             'libelleGrade' => $data['libelleGrade'],
             'nomGrade' => $data['nomGrade'],
@@ -113,5 +115,40 @@ class GradeController extends Controller
             'description' => 'L’utilisateur supprime un grade',
         ]);
         return back()->with('error', 'Grade supprimer avec succès?');
+    }
+
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Grades';
+    }
+
+    protected function getModelClass(): string
+    {
+        return Grade::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Nom du Grade', 'column' => 'nomG', 'example' => 'Caporal'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'nomG' => 'required|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.grades.index';
+    }
+
+    protected function checkDuplicate(array $data): bool
+    {
+        return Grade::where('nomG', $data['nomG'])->exists();
     }
 }

@@ -26,6 +26,8 @@
                         <form action="{{ route('utilisateur.munitions.update', $munition->id) }}" method="POST">
                             @csrf
                             @method('PUT')
+                            <input type="hidden" name="redirect_url" value="{{ url()->previous() }}">
+
                             <div class="form-group">
                                 <label for="service">Service</label>
                                 <input type="text" class="form-control" value="{{ $services->libelle }}" disabled>
@@ -42,7 +44,15 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="cat_munition">Catégorie de munition</label>
-                                        <input type="text" name="cat_munition" id="cat_munition" value="{{ old('cat_munition', $munition->cat_munition) }}" class="form-control">
+                                        <select name="cat_munition" id="cat_munition" class="form-control selectpicker">
+                                            <option value="">-- Choisir une catégorie --</option>
+                                            @foreach ($categoriesMunitions as $categorie)
+                                                <option value="{{ $categorie->id }}"
+                                                    {{ old('cat_munition', $munition->cat_munition) == $categorie->id ? 'selected' : '' }}>
+                                                    {{ $categorie->nom_cat_munition }}
+                                                </option>
+                                            @endforeach
+                                        </select>
                                         @error('cat_munition') <span class="text-sm text-danger">{{ $message }}</span> @enderror
                                     </div>
 
@@ -74,13 +84,8 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="calibre_id">Calibre</label>
-                                        <select name="calibre_id" id="calibre_id" class="form-control selectpicker" data-live-search="true">
-                                            <option value="">-- Choisir --</option>
-                                            @foreach ($calibres as $calibre)
-                                                <option value="{{ $calibre->id }}" {{ old('calibre_id', $munition->calibre_id) == $calibre->id ? 'selected' : '' }}>
-                                                    {{ $calibre->nomCalibrearme }}
-                                                </option>
-                                            @endforeach
+                                        <select name="calibre_id" id="calibre_id" class="form-control" disabled>
+                                            <option value="">-- Choisir d'abord une catégorie --</option>
                                         </select>
                                         @error('calibre_id') <span class="text-sm text-danger">{{ $message }}</span> @enderror
                                     </div>
@@ -118,5 +123,91 @@
 
     </div>
 </div>
+
+<script>
+$(document).ready(function () {
+    console.log('✅ Document ready - Edit munition');
+
+    var oldCalibreId = '{{ old("calibre_id", $munition->calibre_id) }}';
+    var oldCategorieId = '{{ old("cat_munition", $munition->cat_munition) }}';
+
+    console.log('Old calibre_id:', oldCalibreId);
+    console.log('Old categorie_id:', oldCategorieId);
+
+    // Si une catégorie est déjà sélectionnée, charger les calibres
+    if (oldCategorieId) {
+        loadCalibres(oldCategorieId, oldCalibreId);
+    }
+
+    $('#cat_munition').on('change', function () {
+        console.log('📌 Change détecté sur catégorie');
+
+        let categorieId = $(this).val();
+        console.log('➡ Catégorie sélectionnée :', categorieId);
+
+        loadCalibres(categorieId, null);
+    });
+
+    function loadCalibres(categorieId, selectedCalibreId) {
+        let calibreSelect = $('#calibre_id');
+
+        // Reset calibre
+        calibreSelect.prop('disabled', true);
+        calibreSelect.html('<option value="">Chargement...</option>');
+
+        if (!categorieId) {
+            console.warn('⚠ Aucune catégorie sélectionnée');
+            calibreSelect.html('<option value="">-- Choisir d\'abord une catégorie --</option>');
+            return;
+        }
+
+        let url = "{{ route('utilisateur.calibres.by.categorie', ':categorieId') }}".replace(':categorieId', categorieId);
+        console.log('🌐 URL AJAX :', url);
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            dataType: 'json',
+
+            beforeSend: function () {
+                console.log('⏳ Requête AJAX envoyée');
+            },
+
+            success: function (data) {
+                console.log('✅ Réponse AJAX reçue');
+                console.log('📦 Données :', data);
+
+                calibreSelect.empty();
+                calibreSelect.append('<option value="">-- Choisir un calibre --</option>');
+
+                if (Array.isArray(data) && data.length > 0) {
+                    console.log('📊 Nombre de calibres :', data.length);
+
+                    $.each(data, function (index, calibre) {
+                        var selected = (selectedCalibreId && calibre.id == selectedCalibreId) ? 'selected' : '';
+                        calibreSelect.append(
+                            '<option value="' + calibre.id + '" ' + selected + '>' + calibre.calibre_cat + '</option>'
+                        );
+                    });
+
+                    calibreSelect.prop('disabled', false);
+                } else {
+                    console.warn('⚠ Aucun calibre trouvé');
+                    calibreSelect.append('<option value="">Aucun calibre trouvé</option>');
+                }
+            },
+
+            error: function (xhr, status, error) {
+                console.error('❌ Erreur AJAX');
+                console.error('📄 Status :', status);
+                console.error('🧨 Error :', error);
+                console.error('📨 Réponse serveur :', xhr.responseText);
+
+                calibreSelect.html('<option value="">Erreur de chargement</option>');
+            }
+        });
+    }
+});
+</script>
 
 @endsection

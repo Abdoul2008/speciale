@@ -47,22 +47,23 @@
                             <table id="permissionsTable" class=" display table table-striped table-hover">
                                 <thead class="thead-dark">
                                     <tr>
-                                        <th style="font-size: 9px;">N° Bon</th>
-                                        <th style="font-size: 9px;">Demandeur</th>
-                                        <th style="font-size: 9px;">Date</th>
-                                        <th style="font-size: 9px;">Armes</th>
-                                        <th style="font-size: 9px;">Chargeurs</th>
-                                        <th style="font-size: 9px;">Munitions</th>
-                                        <th style="font-size: 9px;">M. Spécifiques</th>
-                                        <th style="font-size: 9px;">Observation</th>
+                                        <th style="font-size: 9px;color: black;">N° Bon</th>
+                                        <th style="font-size: 9px;color: black;">Demandeur</th>
+                                        <th style="font-size: 9px;color: black;">Date</th>
+                                        <th style="font-size: 9px;color: black;">Armes</th>
+                                        <th style="font-size: 9px;color: black;">Chargeurs</th>
+                                        <th style="font-size: 9px;color: black;">Munitions</th>
+                                        <th style="font-size: 9px;color: black;">Optiques</th>
+                                        <th style="font-size: 9px;color: black;">Accessoires</th>
+                                        <th style="font-size: 9px;color: black;">Observation</th>
                                             @can('imprime Bon armes')
-                                        <th style="font-size: 9px;">Imprime</th>
+                                        <th style="font-size: 9px;color: black;">Imprime</th>
                                             @endcan
                                             @can('reintegrer Bon armes')
-                                        <th style="font-size: 9px;">Réintègre</th>
+                                        <th style="font-size: 9px;color: black;">Réintègre</th>
                                             @endcan
                                             @can('action Bon armes')
-                                        <th style="font-size: 9px;">Actions</th>
+                                        <th style="font-size: 9px;color: black;">Actions</th>
                                             @endcan
                                     </tr>
                                 </thead>
@@ -141,6 +142,22 @@
                                                     -
                                                 @endif
                                             </td>
+
+                                            <!-- Accessoires -->
+                                            <td class="text-center">
+                                                @php
+                                                    $countAccessoires = $bon->bonAccessoires->count();
+                                                @endphp
+
+                                                @if($countAccessoires > 0)
+                                                    <button class="btn btn-sm" style="font-size: 5px;" data-toggle="modal" data-target="#accessoiresModal{{ $bon->id }}">
+                                                        <i style="font-size: 10px;" class="fa fa-eye"></i> <span style="font-size: 10px; font-weight: bold; color: rgb(218, 13, 57);">{{ $countAccessoires }}</span>
+                                                    </button>
+                                                @else
+                                                    -
+                                                @endif
+                                            </td>
+
                                             <td>{{ $bon->observation ?? '-' }}</td>
                                             @can('imprime Bon armes')
                                             <td>
@@ -291,6 +308,25 @@
                                                     <ul>
                                                         @foreach($bon->bonSpecifiques as $item)
                                                             <li>N° Série : {{ $item->materielSpecifique->num_serie ?? 'N/A' }} , Nom : {{ $item->materielSpecifique->nomMat ?? 'N/A' }}</li>
+                                                        @endforeach
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Modal Accessoires --}}
+                                    <div class="modal fade" id="accessoiresModal{{ $bon->id }}" tabindex="-1" role="dialog">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-primary text-white">
+                                                    <h5 class="modal-title">Accessoires du bon {{ $bon->ordre }}</h5>
+                                                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                                </div>
+                                                <div class="modal-body text-dark">
+                                                    <ul>
+                                                        @foreach($bon->bonAccessoires as $item)
+                                                            <li>{{ $item->accessoire->nom_access ?? 'N/A' }} - Quantité : {{ $item->quant_bonaccessoire }}</li>
                                                         @endforeach
                                                     </ul>
                                                 </div>

@@ -23,26 +23,27 @@ class UpdateAffectationRequest extends FormRequest
 public function rules(): array
     {
         return [
-            'date_affect'   => ['required', 'max:255'],
+            'date_affect'     => ['required', 'max:255'],
             'service_id'      => ['nullable', 'exists:services,id'],
-            'vehicule_id'     => ['required', 'exists:vehicules,id'],
-            'observe_affect'           => ['nullable', 'string'],
-            'autre'          => ['nullable', 'string', 'max:255'],
+            'vehicule_id'     => ['required', 'array', 'min:1'],
+            'vehicule_id.*'   => ['exists:vehicules,id'],
+            'observe_affect'  => ['nullable', 'string'],
+            'autre'           => ['nullable', 'string', 'max:255'],
         ];
     }
 
     public function messages(): array
-{
-    return [
-        'date_affect.required' => 'Le champ matricule du conducteur est obligatoire.',
-        'date_affect.date' => 'Le matricule doit être une chaîne de caractères.',
-
-        'service_id.exists' => 'Le service sélectionné est invalide.',
-        'vehicule_id.exists' => 'Le grade sélectionné est invalide.',
-
-        'observe_affect.string' => 'L\'observation doit être une chaîne de caractères.',
-        'autre.string' => 'Le champ "autre" doit être une chaîne de caractères.',
-        'autre.max' => 'Le champ "autre" ne doit pas dépasser 255 caractères.',
-    ];
-}
+    {
+        return [
+            'date_affect.required' => 'Le champ "date_affect" est obligatoire.',
+            'vehicule_id.required' => 'Vous devez sélectionner au moins un véhicule.',
+            'vehicule_id.array' => 'Les véhicules doivent être un tableau.',
+            'vehicule_id.min' => 'Vous devez sélectionner au moins un véhicule.',
+            'vehicule_id.*.exists' => 'Un des véhicules sélectionnés est invalide.',
+            'service_id.exists' => 'Le service sélectionné est invalide.',
+            'observe_affect.string' => 'L\'observation doit être une chaîne de caractères.',
+            'autre.string' => 'Le champ "autre" doit être une chaîne de caractères.',
+            'autre.max' => 'Le champ "autre" ne doit pas dépasser 255 caractères.',
+        ];
+    }
 }

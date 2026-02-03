@@ -63,13 +63,13 @@
                                 <tbody>
                                     @forelse($affectation->munitions as $munition)
                                         <tr>
-                                            <td>{{ $munition->cat_munition }}</td>
+                                            <td>{{ $munition->categorie->nom_cat_munition ?? 'N/A' }}</td>
                                             <td>{{ $munition->pivot->quant_affectmunition }}</td>
                                         </tr>
                                     @empty
                                         @foreach($affectation->reintegrationsMunitions as $reintegrations)
                                             <tr>
-                                                <td>{{ $reintegrations->munition->cat_munition ?? 'N/A' }}</td>
+                                                <td>{{ $reintegrations->munition->categorie->nom_cat_munition ?? 'N/A' }}</td>
                                                 <td>{{ $reintegrations->quantite }}</td>
                                             </tr>
                                         @endforeach
@@ -99,7 +99,7 @@
                                 </tbody>
                             </table>
 
-                            <h6>Affectation Matériel Spécifique</h6>
+                            <h6>Affectation Optiques</h6>
                             <table class="table table-bordered">
                                 <thead><tr><th>N° Série</th><th>Nom</th></tr></thead>
                                 <tbody>
@@ -116,6 +116,21 @@
                                 </tbody>
                             </table>
 
+                            <h6>Affectation Accessoires</h6>
+                            <table class="table table-bordered">
+                                <thead><tr><th>Nom Accessoire</th><th>Quantité</th></tr></thead>
+                                <tbody>
+                                    @forelse($affectation->accessoires as $accessoire)
+                                        <tr>
+                                            <td>{{ $accessoire->nom_access }}</td>
+                                            <td>{{ $accessoire->pivot->quant_affectaccessoire }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="2" class="text-center">Aucun accessoire affecté</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+
                             <div class="text-right">
                                 <a href="{{ url()->previous() }}" class="btn btn-secondary">Retour</a>
                             </div>
@@ -123,7 +138,7 @@
                     </div>
                 </div>
             </div>
-        </div>  
+        </div>
     </div>
 </div>
 <!-- End wrapper -->

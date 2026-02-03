@@ -20,6 +20,9 @@ class EtatbesoinArmema extends Model
         'numero_groupearme',
         'observeBarme',
         'autreBarme',
+        'vu_cdu',
+        'paiement_valide',
+        'date_paiement',
     ];
 
     public function users()

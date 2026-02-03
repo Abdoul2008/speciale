@@ -26,12 +26,15 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Créer un conducteur</div>
+                            <a href="{{ route('utilisateur.conducteurs.import') }}" class="btn btn-info btn-sm">
+                                <i class="fa fa-upload"></i> Importer des données
+                            </a>
                         </div>
                         <hr>
 
                         <form action="{{ route('utilisateur.conducteurs.store') }}" method="POST" >
                             @csrf
-                            
+
                             <div class="row">
                                 <!-- Colonne de gauche -->
                                 <div class="col-md-6">

@@ -55,8 +55,8 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="libelle_bon">Libellé</label>
-                                        <input type="text" name="libelle_bon" id="libelle_bon" 
-                                               value="{{ old('libelle_bon') }}" class="form-control" 
+                                        <input type="text" name="libelle_bon" id="libelle_bon"
+                                               value="{{ old('libelle_bon') }}" class="form-control"
                                                placeholder="Entrer le libellé">
                                         @error('libelle_bon')
                                             <small class="text-danger">{{ $message }}</small>
@@ -76,10 +76,11 @@
                                                 <span class="text-sm text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>
+
                                   <div class="form-group">
                                         <label for="inco_bon">N° Inco</label>
-                                        <input type="text" name="inco_bon" id="inco_bon" 
-                                               value="{{ old('inco_bon') }}" class="form-control" 
+                                        <input type="text" name="inco_bon" id="inco_bon"
+                                               value="{{ old('inco_bon') }}" class="form-control"
                                                placeholder="Numéro Inco du demandeur">
                                         @error('inco_bon')
                                             <small class="text-danger">{{ $message }}</small>
@@ -88,8 +89,8 @@
 
                                     <div class="form-group">
                                         <label for="name_bon">Nom et prénom</label>
-                                        <input type="text" name="name_bon" id="name_bon" 
-                                               value="{{ old('name_bon') }}" class="form-control" 
+                                        <input type="text" name="name_bon" id="name_bon"
+                                               value="{{ old('name_bon') }}" class="form-control"
                                                placeholder="Nom et prénom du demandeur">
                                         @error('name_bon')
                                             <small class="text-danger">{{ $message }}</small>
@@ -100,8 +101,8 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="serv_bon">Service (Bon)</label>
-                                        <input type="text" name="serv_bon" id="serv_bon" 
-                                               value="{{ old('serv_bon') }}" class="form-control" 
+                                        <input type="text" name="serv_bon" id="serv_bon"
+                                               value="{{ old('serv_bon') }}" class="form-control"
                                                placeholder="Service concerné">
                                         @error('serv_bon')
                                             <small class="text-danger">{{ $message }}</small>
@@ -110,8 +111,8 @@
 
                                     <div class="form-group">
                                         <label for="etat_bon">État</label>
-                                        <input type="text" name="etat_bon" id="etat_bon" 
-                                               value="{{ old('etat_bon') }}" class="form-control" 
+                                        <input type="text" name="etat_bon" id="etat_bon"
+                                               value="{{ old('etat_bon') }}" class="form-control"
                                                placeholder="État du bon">
                                         @error('etat_bon')
                                             <small class="text-danger">{{ $message }}</small>
@@ -120,7 +121,7 @@
 
                                     <div class="form-group">
                                         <label for="date_bon">Date</label>
-                                        <input type="date" name="date_bon" id="date_bon" 
+                                        <input type="date" name="date_bon" id="date_bon"
                                                value="{{ old('date_bon', date('Y-m-d')) }}" class="form-control">
                                         @error('date_bon')
                                             <small class="text-danger">{{ $message }}</small>
@@ -129,7 +130,7 @@
 
                                     <div class="form-group">
                                         <label for="obs_bon">Observation</label>
-                                        <textarea name="obs_bon" id="obs_bon" class="form-control" 
+                                        <textarea name="obs_bon" id="obs_bon" class="form-control"
                                                   placeholder="Ajouter une observation">{{ old('obs_bon') }}</textarea>
                                         @error('obs_bon')
                                             <small class="text-danger">{{ $message }}</small>

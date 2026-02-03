@@ -7,9 +7,11 @@ use App\Http\Requests\StoreModeleRequest;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateModeleRequest;
 use App\Models\Activity;
+use App\Traits\ImportExcelTrait;
 
 class ModeleController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -43,12 +45,12 @@ class ModeleController extends Controller
     public function store(StoreModeleRequest $request)
     {
         $data = $request->validated();
-    
+
         // Vérification facultative pour éviter les doublons
         if (Modele::where('nomMod', $data['nomMod'])->exists()) {
             return back()->withErrors(['nomMod' => 'Ce libellé existe déjà.'])->withInput();
         }
-    
+
         Modele::create([
             'nomMod' => $data['nomMod'],
             'obsMod' => $data['obsMod'],
@@ -113,5 +115,40 @@ class ModeleController extends Controller
         ]);
         $modele->delete();
         return back()->with('error', 'Modele supprimer avec succès?');
+    }
+
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Modèles de Véhicules';
+    }
+
+    protected function getModelClass(): string
+    {
+        return Modele::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Nom du Modèle', 'column' => 'nomMod', 'example' => 'Corolla'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'nomMod' => 'required|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.modeles.index';
+    }
+
+    protected function checkDuplicate(array $data): bool
+    {
+        return Modele::where('nomMod', $data['nomMod'])->exists();
     }
 }

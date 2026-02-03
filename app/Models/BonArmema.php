@@ -40,6 +40,11 @@ class BonArmema extends Model
     public function bonSpecifiques() {
         return $this->hasMany(BonSpecifique::class, 'bon_armema_id')->with('materielspecifique');
     }
+
+    public function bonAccessoires() {
+        return $this->hasMany(BonAccessoire::class, 'bon_armema_id')->with('accessoire');
+    }
+
     public function materielspecifique()
     {
         return $this->belongsToMany(Materielspecifique::class,  'bon_armema_id');
@@ -55,7 +60,8 @@ class BonArmema extends Model
         return $this->bonArmes()->where('is_active', true)->exists() ||
             $this->bonSpecifiques()->where('is_active', true)->exists() ||
             $this->bonChargeurs()->where('is_active', true)->exists() ||
-            $this->bonMunitions()->where('is_active', true)->exists();
+            $this->bonMunitions()->where('is_active', true)->exists() ||
+            $this->bonAccessoires()->where('is_active', true)->exists();
     }
     public function grade()
     {

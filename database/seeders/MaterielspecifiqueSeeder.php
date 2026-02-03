@@ -13,22 +13,22 @@ class MaterielspecifiqueSeeder extends Seeder
      */
     public function run(): void
     {
-        $materielspecifiques = [
-            ['num_serie' => 'MB897455', 'nomMat' => 'Lunette de visée'],
-            ['num_serie' => 'MB897456', 'nomMat' => 'Silencieux / modérateur de son'],
-            ['num_serie' => 'MB589744', 'nomMat' => 'Poignée tactique'],
-            ['num_serie' => 'MB584566', 'nomMat' => 'Bipied'],
-           
-        ];
-        
+        // $materielspecifiques = [
+        //     ['num_serie' => 'MB897455', 'nomMat' => 'Lunette de visée'],
+        //     ['num_serie' => 'MB897456', 'nomMat' => 'Silencieux / modérateur de son'],
+        //     ['num_serie' => 'MB589744', 'nomMat' => 'Poignée tactique'],
+        //     ['num_serie' => 'MB584566', 'nomMat' => 'Bipied'],
 
-        foreach ($materielspecifiques as $materielspecifique) {
-            DB::table('materielspecifiques')->insert([
-                'num_serie' => $materielspecifique['num_serie'],
-                'nomMat' => $materielspecifique['nomMat'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+        // ];
+
+
+        // foreach ($materielspecifiques as $materielspecifique) {
+        //     DB::table('materielspecifiques')->insert([
+        //         'num_serie' => $materielspecifique['num_serie'],
+        //         'nomMat' => $materielspecifique['nomMat'],
+        //         'created_at' => now(),
+        //         'updated_at' => now(),
+        //     ]);
+        // }
     }
 }

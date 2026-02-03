@@ -19,7 +19,11 @@ class RoleSeeder extends Seeder
         Role::create(['name' => 'Manager']);
         Role::create(['name' => 'Admin_parc_auto']);
         Role::create(['name' => 'Admin_parc_armement']);
+        Role::create(['name' => 'Admin casernement']);
         Role::create(['name' => 'Admin_parc_informatique']);
         Role::create(['name' => 'Admin_parc_transmission']);
+        Role::create(['name' => 'commandant d\'unité']);
+        Role::create(['name' => 'Trésorié']);
+        Role::create(['name' => 'Chef de Mission']);
     }
 }

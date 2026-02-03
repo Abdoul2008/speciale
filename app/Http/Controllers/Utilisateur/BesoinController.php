@@ -63,7 +63,7 @@ class BesoinController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    
+
 public function store(Request $request)
 {
     $request->validate([
@@ -94,7 +94,7 @@ public function store(Request $request)
                 'quantite' => $item['quantite'],
                 'prix_unit' => $item['prix_unit'],
                 'prix_total' => round($item['quantite'] * $item['prix_unit'], 2),
-                'etat' => 'en attente',
+                'statut' => 'en attente',
                 'user_id' => auth()->id(),
                 'created_at' => now(),
             ]);
@@ -133,7 +133,7 @@ public function store(Request $request)
     $besoins = Besoin::where('libelle_etat_id', $libelle_etat_id)
                 ->orderBy('created_at')
                 ->get();
-                
+
     if ($besoins->isEmpty()) {
         abort(404);
     }
@@ -251,7 +251,7 @@ public function update(Request $request, $libelle_etat_id)
                     'libelle_etat' => $validated['libelle_etat'],
                     'libelle_etat_id' => $libelle_etat_id,
                     'numero_groupe' => $numeroGroupe, // Conserve le numéro original
-                    'etat' => 'en attente'
+                    'statut' => 'en attente'
                 ]));
             }
         }
@@ -277,9 +277,9 @@ public function update(Request $request, $libelle_etat_id)
             try {
                 DB::beginTransaction();
 
-                // Met à jour tous les besoins du groupe
+                // Met à jour tous les besoins du groupe avec 'statut' au lieu de 'etat'
                 Besoin::where('libelle_etat_id', $libelle_etat_id)
-                    ->update(['etat' => 'validé']);
+                    ->update(['statut' => 'valide']);
 
                 DB::commit();
                 Activity::create([
@@ -288,6 +288,73 @@ public function update(Request $request, $libelle_etat_id)
                     'description' => 'L\'utilisateur a validé l\'état de besoins ID : ' . $libelle_etat_id,
                 ]);
                 return redirect()->back()->with('success', 'État de besoins validé avec succès.');
+            } catch (\Exception $e) {
+                DB::rollBack();
+                return redirect()->back()->with('error', 'Erreur : ' . $e->getMessage());
+            }
+        }
+
+        /**
+         * Update status of a besoin group
+         */
+        public function updateStatut(Request $request, $libelle_etat_id)
+        {
+            $validated = $request->validate([
+                'statut' => 'required|in:en_attente,en_cours,valide,rejete'
+            ]);
+
+            try {
+                DB::beginTransaction();
+
+                Besoin::where('libelle_etat_id', $libelle_etat_id)
+                    ->update(['statut' => $validated['statut']]);
+
+                DB::commit();
+
+                Activity::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'État de besoins',
+                    'description' => 'Changement de statut à ' . $validated['statut'] . ' pour le groupe ID : ' . $libelle_etat_id,
+                ]);
+
+                return redirect()->back()->with('success', 'Statut mis à jour avec succès.');
+            } catch (\Exception $e) {
+                DB::rollBack();
+                return redirect()->back()->with('error', 'Erreur : ' . $e->getMessage());
+            }
+        }
+
+        /**
+         * Reject a besoin group with a motif
+         */
+        public function rejeter(Request $request, $libelle_etat_id)
+        {
+            $validated = $request->validate([
+                'motif_rejet' => 'required|string|min:10|max:200'
+            ], [
+                'motif_rejet.required' => 'Le motif de rejet est obligatoire.',
+                'motif_rejet.min' => 'Le motif doit contenir au moins 10 caractères.',
+                'motif_rejet.max' => 'Le motif ne peut pas dépasser 200 caractères.'
+            ]);
+
+            try {
+                DB::beginTransaction();
+
+                Besoin::where('libelle_etat_id', $libelle_etat_id)
+                    ->update([
+                        'statut' => 'rejete',
+                        'motif_rejet' => $validated['motif_rejet']
+                    ]);
+
+                DB::commit();
+
+                Activity::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'État de besoins',
+                    'description' => 'Rejet de l\'état de besoins ID : ' . $libelle_etat_id,
+                ]);
+
+                return redirect()->back()->with('success', 'État de besoins rejeté avec succès.');
             } catch (\Exception $e) {
                 DB::rollBack();
                 return redirect()->back()->with('error', 'Erreur : ' . $e->getMessage());

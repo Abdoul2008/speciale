@@ -79,12 +79,17 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="dateinfo">Date</label>
-                                        <input type="date" name="dateinfo" id="dateinfo" 
+                                        <input type="date" name="dateinfo" id="dateinfo"
                                                value="{{ old('dateinfo', date('Y-m-d')) }}" class="form-control">
                                         @error('dateinfo')
                                             <small class="text-danger">{{ $message }}</small>
                                         @enderror
                                     </div>
+
+                                </div>
+
+                                <!-- Colonne de droite -->
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="etat">État</label>
                                         <select name="etat" id="etat" class="form-control">
@@ -94,20 +99,6 @@
                                             <option value="MAUVAI" {{ old('etat') == 'MAUVAI' ? 'selected' : '' }}>Mauvaise Etat</option>
                                         </select>
                                         @error('etat')<span class="text-sm text-danger">{{ $message }}</span>@enderror
-                                    </div>
-                                </div>
-
-                                <!-- Colonne de droite -->
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="tailecran">taille de l'ecran</label>
-                                        <input type="text" name="tailecran" id="tailecran" value="{{ old('tailecran') }}" class="form-control" placeholder="Entrer la tailecran">
-                                        @error('tailecran')<span class="text-sm text-danger">{{ $message }}</span>@enderror
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="modelecran">modele de l'ecran</label>
-                                        <input type="text" name="modelecran" id="modelecran" value="{{ old('modelecran') }}" class="form-control" placeholder="Entrer la modelecran">
-                                        @error('modelecran')<span class="text-sm text-danger">{{ $message }}</span>@enderror
                                     </div>
                                     <div class="form-group">
                                         <label for="couleur">Couleur</label>
@@ -121,7 +112,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="observation">Observation</label>
-                                        <textarea name="observation" id="observation" class="form-control" 
+                                        <textarea name="observation" id="observation" class="form-control"
                                                   placeholder="Ajouter une observation">{{ old('observation') }}</textarea>
                                         @error('observation')
                                             <small class="text-danger">{{ $message }}</small>
@@ -130,7 +121,7 @@
                                 </div>
                             </div>
 
-                            
+
 
                             <div class="form-group py-2">
                                 <div class="text-right">

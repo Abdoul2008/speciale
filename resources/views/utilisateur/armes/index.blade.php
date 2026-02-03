@@ -35,6 +35,48 @@
                             <div class="card-title m-0">Arme</div>
                         </div>
                         @endcan
+
+                        <!-- Formulaire de filtre/recherche -->
+                        <form method="GET" action="{{ route('utilisateur.armes.index') }}" class="mb-3">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" name="search" class="form-control form-control-sm"
+                                           placeholder="Rechercher (N° Série, Couleur, État)"
+                                           value="{{ request('search') }}">
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <button type="submit" class="btn btn-secondary btn-sm">
+                                        <i class="fa fa-search"></i> Rechercher
+                                    </button>
+                                    <a href="{{ route('utilisateur.armes.index') }}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fa fa-redo"></i> Réinitialiser
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Formulaire d'export -->
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Exporter les données</h6>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <form method="POST" action="{{ route('utilisateur.armes.export') }}" style="display: inline;">
+                                        @csrf
+                                        <input type="hidden" name="search" value="{{ request('search') }}">
+                                        <select name="format" class="form-select form-select-sm d-inline-block w-auto">
+                                            <option value="excel">Excel</option>
+                                            <option value="txt">TXT</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="fa fa-download"></i> Exporter
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="table-responsive">
                             <table id="permissionsTable" class=" display table table-striped table-hover">
                                 <thead>

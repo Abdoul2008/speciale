@@ -89,7 +89,7 @@
                                             </ul>
                                         </div>
                                         </div>
-                                        
+
                                         <!-- Colonne de gauche -->
                                         <div class="col-md-6">
                                         <div class="mb-2">
@@ -104,12 +104,23 @@
                                         </div>
 
                                         <div class="mb-2">
-                                            <strong>Matériels spécifiques :</strong>
+                                            <strong>Optiques :</strong>
                                             <ul>
                                                 @forelse($bonarmema->bonSpecifiques as $item)
                                                     <li>{{ $item->materielSpecifique->num_serie ?? 'Non défini' }}</li>
                                                 @empty
-                                                    <li>Aucun matériel spécifique</li>
+                                                    <li>Aucune Optique</li>
+                                                @endforelse
+                                            </ul>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <strong>Accessoires :</strong>
+                                            <ul>
+                                                @forelse($bonarmema->bonAccessoires as $item)
+                                                    <li>{{ $item->accessoire->nom_access ?? 'Non défini' }} - Quantité: {{ $item->quant_bonaccessoire }}</li>
+                                                @empty
+                                                    <li>Aucun accessoire</li>
                                                 @endforelse
                                             </ul>
                                         </div>

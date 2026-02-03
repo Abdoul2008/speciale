@@ -7,7 +7,7 @@
 <!--End topbar header-->
 
 <div class="clearfix"></div>
-	
+
 <div class="content-wrapper">
     <div class="container-fluid">
         <div class="row">
@@ -18,11 +18,11 @@
                     {{ session('success') }}
                 </div>
             @endif
-            
+
             @if($errors->any())
                 <div id="error-message" class="alert alert-danger">{{ $errors->first() }}</div>
             @endif
-            
+
             @if(session('error'))
                 <div id="custom-error-message" class="alert alert-danger"
                      style="background-color: rgb(230, 15, 122); color: white; padding: 10px; border-radius: 5px;">
@@ -33,8 +33,50 @@
                         @can('créer modeles')
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Tableaux des conducteurs</div>
-                        </div>  
+                        </div>
                         @endcan
+
+                        <!-- Formulaire de filtre/recherche -->
+                        <form method="GET" action="{{ route('utilisateur.conducteurs.index') }}" class="mb-3">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" name="search" class="form-control form-control-sm"
+                                           placeholder="Rechercher (Nom, Prénom, Inco)"
+                                           value="{{ request('search') }}">
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <button type="submit" class="btn btn-secondary btn-sm">
+                                        <i class="fa fa-search"></i> Rechercher
+                                    </button>
+                                    <a href="{{ route('utilisateur.conducteurs.index') }}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fa fa-redo"></i> Réinitialiser
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Formulaire d'export -->
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Exporter les données</h6>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <form method="POST" action="{{ route('utilisateur.conducteurs.export') }}" style="display: inline;">
+                                        @csrf
+                                        <input type="hidden" name="search" value="{{ request('search') }}">
+                                        <select name="format" class="form-select form-select-sm d-inline-block w-auto">
+                                            <option value="excel">Excel</option>
+                                            <option value="txt">TXT</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="fa fa-download"></i> Exporter
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="table-responsive">
                             <table id="permissionsTable" class=" display table table-striped table-hover">
                                 <thead>
@@ -49,7 +91,7 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($conducteurs as $conducteur)
-                                    <tr> 
+                                    <tr>
                                         <td>{{ $conducteur->inco_conduc }}</td>
                                         <td>{{ $conducteur->grades->libelleGrade ?? 'N/A'}}</td>
                                         <td>{{ $conducteur->nom_conduc }}</td>
@@ -65,7 +107,7 @@
                                                     @can('modifier conducteurs')
                                                     <a class="dropdown-item text-warning" href="{{ route('utilisateur.conducteurs.edit', $conducteur->id) }}">
                                                         <i class="fas fa-edit"></i>
-                                                    </a>  
+                                                    </a>
                                                     @endcan
                                                     @can('show conducteurs')
                                                     <a  class="dropdown-item text-success"
@@ -84,9 +126,9 @@
                                                 </div>
                                             </div>
                                             @endcan
-                                        </td>                                        
-                                        
-                                        
+                                        </td>
+
+
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -96,7 +138,7 @@
                 </div>
             </div>
         </div>
-    </div>  
+    </div>
 </div>
   </div><!--End wrapper-->
 

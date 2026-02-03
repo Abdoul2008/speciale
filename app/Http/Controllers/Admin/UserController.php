@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\User;
 use App\Models\Service;
+use App\Models\Message;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
@@ -45,7 +46,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        
+
         $services = Service::all();
         return view('admin.users.create', compact('services'));
     }
@@ -107,6 +108,27 @@ class UserController extends Controller
         'action' => 'Création utilisateur',
         'description' => "L'utilisateur a créé un compte pour : {$user->name} {$user->prename}, Email : {$user->email}",
     ]);
+
+    // Notifier l'admin si l'utilisateur qui crée n'est pas admin
+    if (!auth()->user()->hasRole('admin')) {
+        $admins = User::role('admin')->get();
+
+        foreach ($admins as $admin) {
+            Message::create([
+                'expediteur_id' => auth()->id(),
+                'destinataire_id' => $admin->id,
+                'sujet' => '🆕 Nouveau utilisateur créé',
+                'contenu' => "L'utilisateur " . auth()->user()->prename . " " . auth()->user()->name .
+                            " a créé un nouveau compte utilisateur :\n\n" .
+                            "• Nom : {$user->name} {$user->prename}\n" .
+                            "• Email : {$user->email}\n" .
+                            "• Service : " . ($user->services->nom ?? 'Non défini') . "\n" .
+                            "• Statut : " . ($user->statut === 'A' ? 'Actif' : 'Inactif') . "\n\n" .
+                            "Date de création : " . now()->format('d/m/Y à H:i'),
+            ]);
+        }
+    }
+
         return redirect()->route('admin.users.index')->with('success', 'Utilisateur créé avec succès.');
     }
 
@@ -115,16 +137,29 @@ class UserController extends Controller
      */
     public function showUser($id)
     {
-        $user = User::find($id);
+        $user = User::findOrFail($id);
+
+        // Vérifier l'autorisation
+        $this->authorize('view', $user);
+
         $services = Service::all();
         return view('admin.users.showUser', compact('user', 'services'));
     }
-     
+
     public function show(User $user)
     {
+        // Vérifier l'autorisation
+        $this->authorize('view', $user);
+
         $roles = Role::all();
-        // $permissions = Permission::all();
-        $availablePermissions = auth()->user()->getAllPermissions();
+
+        // Si admin, toutes les permissions sont disponibles
+        if (auth()->user()->hasRole('admin')) {
+            $availablePermissions = Permission::all();
+        } else {
+            // Sinon, seulement les permissions que l'utilisateur possède
+            $availablePermissions = auth()->user()->getAllPermissions();
+        }
 
         $permissions = $availablePermissions->groupBy('group_name');
 
@@ -133,6 +168,9 @@ class UserController extends Controller
 
     public function toggleStatut(User $user)
 {
+    // Vérifier l'autorisation
+    $this->authorize('toggleStatut', $user);
+
     $user->statut = $user->statut === 'A' ? 'I' : 'A';
     $user->save();
     Activity::create([
@@ -149,6 +187,10 @@ class UserController extends Controller
     public function edit(string $id)
 {
     $user = User::findOrFail($id);
+
+    // Vérifier l'autorisation
+    $this->authorize('update', $user);
+
     $services = Service::all();
     return view('admin.users.edit', compact('user','services'));
 }
@@ -161,6 +203,9 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
+        // Vérifier l'autorisation
+        $this->authorize('update', $user);
+
         $user->update([
             'name'     => $request->name,
             'prename'  => $request->prename,
@@ -172,7 +217,7 @@ class UserController extends Controller
             'email'    => $request->email,
             'created_by' => auth()->id(), // 👈 Important pour la traçabilité
         ]);
-    
+
         if ($request->filled('password')) {
             $user->update([
                 'password' => bcrypt($request->password),
@@ -233,6 +278,9 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
+        // Vérifier l'autorisation
+        $this->authorize('delete', $user);
+
         if($user->hasRole('admin')){
             return back()->with('success', 'Tu est admin?');
         }
@@ -248,11 +296,14 @@ class UserController extends Controller
 
     public function assignRole(Request $request, User $user)
     {
+        // Vérifier l'autorisation
+        $this->authorize('assignRole', $user);
+
         $validated = $request->validate([
             'roles' => 'required|array',
             'roles.*' => 'exists:roles,name',
         ]);
-    
+
         foreach ($validated['roles'] as $roleName) {
             if (!$user->hasRole($roleName)) {
                 $user->assignRole($roleName);
@@ -265,11 +316,14 @@ class UserController extends Controller
         ]);
         return back()->with('success', 'Rôles assignés avec succès.');
     }
-    
+
 
 
     public function removeRole(User $user, Role $role)
     {
+        // Vérifier l'autorisation
+        $this->authorize('removeRole', $user);
+
         if($user->hasRole($role)){
             $user->removeRole($role);
             return back()->with('error', 'Role retirer');
@@ -284,10 +338,24 @@ class UserController extends Controller
 
     public function givePermission(Request $request, User $user)
 {
+    // Vérifier l'autorisation
+    $this->authorize('givePermission', $user);
+
     $validated = $request->validate([
         'permissions' => 'required|array',
         'permissions.*' => 'exists:permissions,name',
     ]);
+
+    // Si l'utilisateur n'est pas admin, vérifier qu'il possède les permissions qu'il veut assigner
+    if (!auth()->user()->hasRole('admin')) {
+        $userPermissions = auth()->user()->getAllPermissions()->pluck('name')->toArray();
+
+        foreach ($validated['permissions'] as $permissionName) {
+            if (!in_array($permissionName, $userPermissions)) {
+                return back()->with('error', "Vous ne pouvez pas assigner la permission '{$permissionName}' car vous ne la possédez pas.");
+            }
+        }
+    }
 
     foreach ($validated['permissions'] as $permissionName) {
         if (!$user->hasPermissionTo($permissionName)) {
@@ -314,6 +382,9 @@ class UserController extends Controller
 
     public function revokePermission(User $user, Permission $permission)
     {
+        // Vérifier l'autorisation
+        $this->authorize('revokePermission', $user);
+
         if($user->hasPermissionTo($permission)){
             $user->revokePermissionTo($permission);
             return back()->with('error', 'Permissions retirer');
@@ -328,6 +399,9 @@ class UserController extends Controller
     }
     public function revokeMultiplePermissions(Request $request, User $user)
 {
+    // Vérifier l'autorisation
+    $this->authorize('revokePermission', $user);
+
     $request->validate([
         'permissions' => 'required|array',
         'permissions.*' => 'exists:permissions,id',

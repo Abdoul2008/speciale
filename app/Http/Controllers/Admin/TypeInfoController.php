@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTypeInfoRequest;
 use App\Http\Requests\UpdateTypeInfoRequest;
 use App\Models\Activity;
+use App\Traits\ImportExcelTrait;
 
 class TypeInfoController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -105,5 +107,42 @@ class TypeInfoController extends Controller
         ]);
 
         return back()->with('error', 'Type Matériel informatique supprimé avec succès.');
+    }
+
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Types Matériel Informatique';
+    }
+
+    protected function getModelClass(): string
+    {
+        return TypeInfo::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Nom du Type', 'column' => 'nomtypeinfo', 'example' => 'Ordinateur Portable'],
+            ['label' => 'Observation', 'column' => 'obstypeinfo', 'example' => 'Pour bureau'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'nomtypeinfo' => 'required|string|max:255',
+            'obstypeinfo' => 'nullable|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.typeinfos.index';
+    }
+
+    protected function checkDuplicate(array $data): bool
+    {
+        return TypeInfo::where('nomtypeinfo', $data['nomtypeinfo'])->exists();
     }
 }

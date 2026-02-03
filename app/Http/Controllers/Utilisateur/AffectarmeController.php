@@ -18,6 +18,8 @@ use App\Models\AffectArm;
 use App\Models\AffectChargeur;
 use App\Models\AffectMunition;
 use App\Models\AffectSpecifique;
+use App\Models\AffectAccessoire;
+use App\Models\Accessoire;
 use App\Models\Grade;
 use App\Models\Initiale;
 use App\Models\ReintegrerArme;
@@ -32,7 +34,7 @@ class AffectarmeController extends Controller
      */
     public function index()
     {
-        $affectarmes = Affectarme::with(['armes', 'chargeurs', 'munitions', 'materielspecifiques', 'creator'])->get();
+        $affectarmes = Affectarme::with(['armes', 'chargeurs', 'munitions', 'materielspecifiques', 'accessoires', 'creator'])->get();
 
         // $affectarmes = AffectArme::all();
         return view('utilisateur.affectarmes.index', compact('affectarmes'));
@@ -46,7 +48,7 @@ class AffectarmeController extends Controller
     {
          $userId = Auth::id();
 
-        $affectarmes = Affectarme::with(['armes', 'chargeurs', 'munitions', 'materielspecifiques', 'creator'])
+         $affectarmes = Affectarme::with(['armes', 'chargeurs', 'munitions', 'materielspecifiques', 'accessoires', 'creator'])
         ->where('created_by', $userId)
         ->get();
         $chargeurs = Chargeur::all();
@@ -62,7 +64,7 @@ class AffectarmeController extends Controller
         ->get();
         // $armes = Arme::whereNotIn('id', $armesAffectees)->get(); // Armes non affectées
         $grades = Grade::all();
-        $munitions = Munition::all();
+        $munitions = Munition::with(['categorie', 'calibrecat'])->get();
         $munitioncomptes = MunitionCompte::all();
         $materielspecifiques = Materielspecifique::whereNotIn('id', function ($query) {
             $query->select('materielspecifique_id')
@@ -74,9 +76,10 @@ class AffectarmeController extends Controller
                 ->from('affect_specifiques');
         })
         ->get();
+        $accessoires = Accessoire::all();
         // $specifiqueAffectees = AffectSpecifique::pluck('materielspecifique_id')->toArray(); // Liste des armes déjà affectées
         // $materielspecifiques = Materielspecifique::whereNotIn('id', $specifiqueAffectees)->get(); // Armes non affectées
-        return view('utilisateur.affectarmes.create', compact('affectarmes', 'chargeurs',  'armes', 'grades', 'munitions', 'materielspecifiques', 'munitioncomptes'));
+        return view('utilisateur.affectarmes.create', compact('affectarmes', 'chargeurs',  'armes', 'grades', 'munitions', 'materielspecifiques', 'munitioncomptes', 'accessoires'));
     }
 
     public function getComptes($id)
@@ -105,7 +108,7 @@ class AffectarmeController extends Controller
             'service_affect' => 'required|string|max:255',
             'date_affect' => 'required|date',
         ]);
-        
+
     // ✅ Génération automatique du numéro d'ordre
     $dernier = AffectArme::orderBy('id', 'desc')->first();
 
@@ -211,6 +214,31 @@ class AffectarmeController extends Controller
                 ]);
             }
         }
+
+        // 7. Affectation Accessoires
+        if ($request->has('accessoires')) {
+            foreach ($request->accessoires as $accessoireData) {
+                if (isset($accessoireData['id']) && isset($accessoireData['quantite'])) {
+                    $accessoire = Accessoire::find($accessoireData['id']);
+
+                    if ($accessoire && $accessoire->quantite_access >= $accessoireData['quantite']) {
+                        // Création de l'affectation accessoire
+                        AffectAccessoire::create([
+                            'affectarme_id' => $affectarme->id,
+                            'accessoire_id' => $accessoireData['id'],
+                            'quant_affectaccessoire' => $accessoireData['quantite'],
+                            'date_affectaccessoire' => now(),
+                        ]);
+
+                        // Décompte du stock
+                        $accessoire->quantite_access -= $accessoireData['quantite'];
+                        $accessoire->save();
+                    } else {
+                        return back()->with('error', "Stock insuffisant pour l'accessoire {$accessoire->nom_access}");
+                    }
+                }
+            }
+        }
             // 8. Tracer l'activité
             Activity::create([
                 'user_id'    => auth()->id(),
@@ -226,7 +254,7 @@ class AffectarmeController extends Controller
      */
     public function show($id)
     {
-        $affectarme = Affectarme::with(['affectarm', 'affectchargeur', 'affectmunition', 'affectspecifique'])->findOrFail($id);
+        $affectarme = Affectarme::with(['affectarm', 'affectchargeur', 'affectmunition', 'affectspecifique', 'affectaccessoire'])->findOrFail($id);
         // Trace l'activité
     Activity::create([
         'user_id'    => auth()->id(),
@@ -240,11 +268,12 @@ class AffectarmeController extends Controller
     {
           $affectation = Affectarme::with([
         'grade',
-        'armes', 'armes.calibres', 
-        'munitions', 'munitions.pivot',
+        'armes', 'armes.calibres',
+        'munitions',
         'chargeurs', 'chargeurs.calibre',
         'materielspecifiques',
-        'reintegrationsArmes.arme', 
+        'accessoires',
+        'reintegrationsArmes.arme',
         'reintegrationsMunitions.munition',
         'reintegrationsChargeurs.chargeur.calibre',
         'reintegrationsSpecifiques.materielspecifique'
@@ -262,11 +291,11 @@ class AffectarmeController extends Controller
 public function edit(Affectarme $affectation)
 {
     // Charger les relations nécessaires
-    $affectation->load(['armes', 'materielspecifiques', 'chargeurs']);
+    $affectation->load(['armes', 'materielspecifiques', 'chargeurs', 'munitions']);
 
     // Récupération des listes pour les select
     $grades = Grade::all();
-    $munitions = Munition::all();
+    $munitions = Munition::with(['categorie', 'calibrecat'])->get();
     $munitioncomptes = MunitionCompte::all();
 
     // Tu peux également ajouter les armes, chargeurs, etc. si la vue en a besoin
@@ -294,6 +323,7 @@ public function edit(Affectarme $affectation)
         ->get();
     // $materielspecifiques = MaterielSpecifique::all();
     $munition_comptes = MunitionCompte::all();
+    $accessoires = Accessoire::all();
     Activity::create([
         'user_id'    => auth()->id(),
         'action'     => 'Ouverture du formulaire d\'édition d\'une affectation',
@@ -301,7 +331,7 @@ public function edit(Affectarme $affectation)
     ]);
     return view('utilisateur.affectarmes.edit', compact(
         'affectation', 'grades', 'munitions', 'munitioncomptes',
-        'armes', 'chargeurs', 'materielspecifiques', 'munition_comptes'
+        'armes', 'chargeurs', 'materielspecifiques', 'munition_comptes', 'accessoires'
     ));
 }
 
@@ -381,6 +411,7 @@ public function edit(Affectarme $affectation)
             'munition_id' => $request->munition_id,
             'munition_compte_id' => $request->munition_compte_id,
             'quant_affectmunition' => $request->quant_affectmunition,
+            'quant_reelmunition' => $quantiteTotal,
             'date_affectmunition' => now(),
         ]);
 
@@ -426,13 +457,51 @@ public function edit(Affectarme $affectation)
         }
     }
 
+    // 5. Accessoires - Suppression et recréation avec gestion différentielle du stock
+    $anciennesAffectAccessoires = AffectAccessoire::where('affectarme_id', $affectarme->id)->get();
+
+    // Restitue le stock des anciennes affectations accessoires
+    foreach ($anciennesAffectAccessoires as $ancienne) {
+        $accessoire = Accessoire::find($ancienne->accessoire_id);
+        if ($accessoire) {
+            $accessoire->quantite_access += $ancienne->quant_affectaccessoire;
+            $accessoire->save();
+        }
+    }
+
+    // Supprime les anciennes affectations
+    AffectAccessoire::where('affectarme_id', $affectarme->id)->delete();
+
+    // Crée les nouvelles affectations avec décompte du stock
+    if ($request->has('accessoires')) {
+        foreach ($request->accessoires as $accessoireData) {
+            if (isset($accessoireData['id']) && isset($accessoireData['quantite'])) {
+                $accessoire = Accessoire::find($accessoireData['id']);
+
+                if ($accessoire && $accessoire->quantite_access >= $accessoireData['quantite']) {
+                    AffectAccessoire::create([
+                        'affectarme_id' => $affectarme->id,
+                        'accessoire_id' => $accessoireData['id'],
+                        'quant_affectaccessoire' => $accessoireData['quantite'],
+                        'date_affectaccessoire' => now(),
+                    ]);
+
+                    $accessoire->quantite_access -= $accessoireData['quantite'];
+                    $accessoire->save();
+                } else {
+                    return back()->with('error', "Stock insuffisant pour l'accessoire {$accessoire->nom_access}");
+                }
+            }
+        }
+    }
+
     // Trace l'activité
     Activity::create([
         'user_id'    => auth()->id(),
         'action'     => 'Mise à jour d\'une affectation d\'arme',
         'description'=> "L'utilisateur a mis à jour l'affectation {$affectarme->ordre}",
     ]);
-    return redirect()->route('utilisateur.affectarmemas.index', $affectarme->id)
+    return redirect($request->input('redirect_url', route('utilisateur.affectarmemas.index')))
         ->with('success', 'Affectation mise à jour avec succès.');
 }
 
@@ -445,14 +514,22 @@ public function edit(Affectarme $affectation)
     public function destroy(Affectarme $affectarme)
     {
         try {
-            // Inutile de faire un findOrFail ici car $affectarme est déjà injecté par le Route Model Binding
-            // $affectation = AffectArme::findOrFail($affectarme); // <-- ceci provoquait l’erreur
+            // Restituer le stock des accessoires avant suppression
+            $affectAccessoires = AffectAccessoire::where('affectarme_id', $affectarme->id)->get();
+            foreach ($affectAccessoires as $affectAccessoire) {
+                $accessoire = Accessoire::find($affectAccessoire->accessoire_id);
+                if ($accessoire) {
+                    $accessoire->quantite_access += $affectAccessoire->quant_affectaccessoire;
+                    $accessoire->save();
+                }
+            }
 
             // Supprimer les relations dépendantes
             AffectArm::where('affectarme_id', $affectarme->id)->delete();
             AffectMunition::where('affectarme_id', $affectarme->id)->delete();
             AffectChargeur::where('affectarme_id', $affectarme->id)->delete();
             AffectSpecifique::where('affectarme_id', $affectarme->id)->delete();
+            AffectAccessoire::where('affectarme_id', $affectarme->id)->delete();
 
             // Supprimer l'affectation principale
             $affectarme->delete();
@@ -577,6 +654,34 @@ public function edit(Affectarme $affectation)
                                 ->delete();
             }
         }
+
+        // Réintégration Accessoires
+        if ($request->has('accessoires')) {
+            foreach ($request->accessoires as $accessoireId => $quantite) {
+                if ($quantite > 0) {
+                    // 1. Mise à jour du stock dans la table accessoires
+                    $accessoire = Accessoire::find($accessoireId);
+                    if ($accessoire) {
+                        $accessoire->quantite_access += $quantite;
+                        $accessoire->save();
+                    }
+
+                    // 2. Mise à jour de l'affectation
+                    $affectation = AffectAccessoire::where('affectarme_id', $affectarme->id)
+                                                ->where('accessoire_id', $accessoireId)
+                                                ->first();
+
+                    if ($affectation) {
+                        $reste = $affectation->quant_affectaccessoire - $quantite;
+                        if ($reste > 0) {
+                            $affectation->update(['quant_affectaccessoire' => $reste]);
+                        } else {
+                            $affectation->delete();
+                        }
+                    }
+                }
+            }
+        }
         // Trace l'activité
         Activity::create([
             'user_id'    => auth()->id(),
@@ -596,6 +701,7 @@ public function edit(Affectarme $affectation)
             'materielspecifiques',
             'chargeurs.calibre',
             'munitions.calibre',
+            'accessoires',
         ])->findOrFail($id);
     $initiales = Initiale::first(); // ou ->latest()->first() si tu veux le plus récent
     // Trace l'activité

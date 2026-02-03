@@ -49,4 +49,14 @@ class Service extends Model
     {
         return $this->hasMany(Bon::class);
     }
+
+    public function pannes()
+    {
+        return $this->hasMany(Panne::class);
+    }
+
+    public function besoins()
+    {
+        return $this->hasMany(Besoin::class);
+    }
 }

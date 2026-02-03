@@ -11,9 +11,9 @@ class Informatique extends Model
         protected $fillable = [
         'numero_serie',
         'designation',
+        'marque',
+        'modele',
         'dateinfo',
-        'tailecran',
-        'modelecran',
         'etat',
         'photoinfo',
         'type_info_id',
@@ -35,5 +35,25 @@ class Informatique extends Model
         public function services()
     {
         return $this->belongsTo(Service::class, 'service_id');
+    }
+
+    public function maintenances()
+    {
+        return $this->hasMany(MaintenanceInformatique::class);
+    }
+
+    public function caracteristique()
+    {
+        return $this->hasOne(CaracteristiqueMateriel::class);
+    }
+
+    public function affectations()
+    {
+        return $this->hasMany(AffectationInformatique::class);
+    }
+
+    public function affectationActive()
+    {
+        return $this->hasOne(AffectationInformatique::class)->where('is_active', true);
     }
 }

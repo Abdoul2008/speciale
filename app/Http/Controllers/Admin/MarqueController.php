@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMarqueRequest;
 use App\Http\Requests\UpdateMarqueRequest;
 use App\Models\Activity;
+use App\Traits\ImportExcelTrait;
 
 class MarqueController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -43,12 +45,12 @@ class MarqueController extends Controller
     public function store(StoreMarqueRequest $request)
     {
         $data = $request->validated();
-    
+
         // Vérification facultative pour éviter les doublons
         if (Marque::where('nomM', $data['nomM'])->exists()) {
             return back()->withErrors(['nomM' => 'Ce libellé existe déjà.'])->withInput();
         }
-    
+
         Marque::create([
             'nomM' => $data['nomM'],
             'obsM' => $data['obsM'],
@@ -113,5 +115,40 @@ class MarqueController extends Controller
             'description' => 'L’utilisateur supprime une marque',
             ]);
         return back()->with('error', 'Marque supprimer avec succès?');
+    }
+
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Marques de Véhicules';
+    }
+
+    protected function getModelClass(): string
+    {
+        return Marque::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Nom de la Marque', 'column' => 'nomM', 'example' => 'Toyota'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'nomM' => 'required|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.marques.index';
+    }
+
+    protected function checkDuplicate(array $data): bool
+    {
+        return Marque::where('nomM', $data['nomM'])->exists();
     }
 }

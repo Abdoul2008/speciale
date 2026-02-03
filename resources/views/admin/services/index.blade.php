@@ -7,7 +7,7 @@
 <!--End topbar header-->
 
 <div class="clearfix"></div>
-	
+
 <div class="content-wrapper">
     <div class="container-fluid">
         <div class="row">
@@ -18,11 +18,11 @@
                     {{ session('success') }}
                 </div>
             @endif
-            
+
             @if($errors->any())
                 <div id="error-message" class="alert alert-danger">{{ $errors->first() }}</div>
             @endif
-            
+
             @if(session('error'))
                 <div id="custom-error-message" class="alert alert-danger"
                      style="background-color: rgb(230, 15, 122); color: white; padding: 10px; border-radius: 5px;">
@@ -33,10 +33,15 @@
                         @can('créer services')
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Vertical Form</div>
-                            <a class="btn btn-primary btn-round" href="{{ route('admin.services.create') }}">
-                                <i class="fa fa-plus"></i> Ajouter un service
-                            </a>
-                        </div>  
+                            <div>
+                                <a class="btn btn-success btn-round me-2" href="{{ route('admin.services.import.form') }}">
+                                    <i class="fa fa-upload"></i> Importer Excel
+                                </a>
+                                <a class="btn btn-primary btn-round" href="{{ route('admin.services.create') }}">
+                                    <i class="fa fa-plus"></i> Ajouter un service
+                                </a>
+                            </div>
+                        </div>
                         @endcan
                         <div class="table-responsive">
                             <table id="permissionsTable" class=" display table table-striped table-hover">
@@ -52,7 +57,7 @@
                                     <tr>
 
                                         <td> {{$service->libelle}}</td>
-                                        <td> {{$service->nom}}</td>                                        
+                                        <td> {{$service->nom}}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="dropdownMenuButton{{ $service->id }}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -62,7 +67,7 @@
                                                     @can('modifier services')
                                                     <a class="dropdown-item text-warning" href="{{ route('admin.services.edit', $service->id) }}">
                                                         <i class="fas fa-edit"></i>
-                                                    </a>  
+                                                    </a>
                                                     @endcan
                                                     @can('supprimer services')
                                                     <form action="{{ route('admin.services.destroy', $service->id) }}" method="POST" onsubmit="return confirmDelete(event);" class="d-inline">
@@ -75,9 +80,9 @@
                                                     @endcan
                                                 </div>
                                             </div>
-                                        </td>                                        
-                                        
-                                        
+                                        </td>
+
+
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -87,7 +92,7 @@
                 </div>
             </div>
         </div>
-    </div>  
+    </div>
 </div>
   </div><!--End wrapper-->
 

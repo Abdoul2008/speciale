@@ -31,7 +31,7 @@
 
                         <form action="{{ route('utilisateur.besoins.store') }}" method="POST" >
                             @csrf
-                            
+
                             <div class="form-group row justify-content-center">
                                  <label for="libelle_etat">Libelle Etat de besoins</label>
                                  <input type="text" name="libelle_etat" id="libelle_etat" value="{{ old('libelle_etat') }}" class="form-control" placeholder="Entrer le libelle etat de besoin">
@@ -105,16 +105,16 @@
                                         <td>{{ $besoins->count() }}</td>
                                         @can('valider etat_besoins')
                                         <td>
-                                            @if($besoins->first()->etat === 'validé')
-                                                <span class="badge bg-success">Validé</span>
-                                            @else
-                                                <form action="{{ route('utilisateur.besoins.valider', $besoins->first()->libelle_etat_id) }}" method="POST">
-                                                    @csrf
-                                                    <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('Valider ce groupe de besoins ?')">
-                                                        {{ $besoins->first()->etat }}
-                                                    </button>
-                                                </form>
-                                            @endif
+                                            @php
+                                                $statut = $besoins->first()->statut;
+                                                $badge = match($statut) {
+                                                    'valide', 'validé' => '<span class="badge bg-success">Validé</span>',
+                                                    'rejete', 'rejeté' => '<span class="badge bg-danger">Rejeté</span>',
+                                                    'en_cours' => '<span class="badge bg-warning">En cours</span>',
+                                                    default => '<span class="badge bg-secondary">En attente</span>',
+                                                };
+                                            @endphp
+                                            {!! $badge !!}
                                         </td>
                                         @endcan
                                         <td>{{ $besoins->first()->created_at->format('d/m/Y') }}</td>
@@ -135,7 +135,7 @@
                                                 </button>
                                                 <div class="dropdown-menu dropdown-menu-sm" aria-labelledby="dropdownMenuButton{{ $besoins->first()->id }}">
                                                     @can('modifier etat_besoins')
-                                                    <a href="{{ route('utilisateur.besoins.edit', $besoins->first()->libelle_etat_id) }}" 
+                                                    <a href="{{ route('utilisateur.besoins.edit', $besoins->first()->libelle_etat_id) }}"
                                                        class="dropdown-item text-warning">
                                                         <i class="fas fa-pencil-alt"></i>
                                                     </a>
@@ -172,6 +172,40 @@
     </div>
 </div>
 
+<!-- Modals pour afficher le motif de rejet -->
+@foreach($groupedBesoins as $libelle => $besoins)
+    @php
+        $statut = $besoins->first()->statut;
+        $motif = $besoins->first()->motif_rejet;
+    @endphp
+    @if(($statut === 'rejete' || $statut === 'rejeté') && $motif)
+    <div class="modal fade" id="motifRejetModalCreate{{ $besoins->first()->libelle_etat_id }}" tabindex="-1" role="dialog" aria-labelledby="motifRejetModalCreateLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="motifRejetModalCreateLabel">
+                        <i class="fas fa-exclamation-triangle"></i> Motif de Rejet
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger">
+                        <strong>État de besoin :</strong> {{ $libelle }}
+                    </div>
+                    <p><strong>Motif du rejet :</strong></p>
+                    <p class="border p-3 bg-light">{{ $motif }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+@endforeach
+
 @endsection
 
 @if(session('print_ready') && session('libelle_etat_id'))
@@ -189,4 +223,3 @@
 
 
 
-       

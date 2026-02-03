@@ -11,11 +11,13 @@ use App\Models\Munition;
 use App\Models\Marquearme;
 use Illuminate\Http\Request;
 use App\Models\MunitionCompte;
+use App\Models\CategorieMunition;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\StoreMunitionRequest;
 use App\Http\Requests\UpdateMunitionRequest;
+use App\Models\CallibreCat;
 
 class MunitionController extends Controller
 {
@@ -26,6 +28,8 @@ class MunitionController extends Controller
     {
         $calibres = Calibre::all();
         $marquearmes = Marquearme::all();
+        $categoriesMunitions = CategorieMunition::all();
+        $calibreCats = CallibreCat::all();
         $munitions = Munition::all();
         $services = Service::all();
         Activity::create([
@@ -33,7 +37,7 @@ class MunitionController extends Controller
                             'action' => 'Munitions de l\'arme ',
                             'description' => 'L\'utilisateur a consulté la liste des munitions d\'arme',
                         ]);
-        return view('utilisateur.munitions.index', compact('calibres','munitions','marquearmes', 'services'));
+        return view('utilisateur.munitions.index', compact('calibres','munitions','marquearmes', 'services','categoriesMunitions','calibreCats'));
     }
 
     /**
@@ -43,8 +47,10 @@ class MunitionController extends Controller
     {
         $calibres = Calibre::all();
         $marquearmes = Marquearme::all();
+        $categoriesMunitions = CategorieMunition::all();
         $user = Auth::user();
         $services = $user->services;
+        $calibreCats = CallibreCat::all();
         $munitions = Munition::where('created_by', auth()->id())
         ->with(['calibre', 'marquearme'])
         ->orderBy('created_at', 'desc')
@@ -54,7 +60,7 @@ class MunitionController extends Controller
             'action' => 'Création d\'une munition',
             'description' => "L'utilisateur est sur la page de creation d\'une munition",
         ]);
-        return view('utilisateur.munitions.create', compact('calibres','marquearmes','munitions', 'services'));
+        return view('utilisateur.munitions.create', compact('calibres','marquearmes','munitions', 'services', 'categoriesMunitions', 'calibreCats'));
     }
 
     /**
@@ -90,7 +96,7 @@ class MunitionController extends Controller
     }
 
 
-    
+
 
     /**
      * Display the specified resource.
@@ -99,6 +105,7 @@ class MunitionController extends Controller
     {
         $munitions = Munition::find($id);
         $marquearmes = Marquearme::all();
+        $categoriesMunitions = CategorieMunition::all();
         $services = Service::all();
         $calibres = Calibre::all();
         Activity::create([
@@ -118,12 +125,14 @@ class MunitionController extends Controller
         $user = Auth::user();
         $services = $user->services;
         $calibres = Calibre::all();
+        $categoriesMunitions = CategorieMunition::all();
+        $calibreCats = CallibreCat::all();
         Activity::create([
             'user_id' => auth()->id(),
             'action' => 'Modification de munition',
-            'description' => "L'utilisateur est sur la page de modification d\'un conducteur",
+            'description' => "L'utilisateur est sur la page de modification d\'une munition",
         ]);
-        return view('utilisateur.munitions.edit', compact('marquearmes', 'calibres', 'munition', 'services'));
+        return view('utilisateur.munitions.edit', compact('marquearmes', 'calibres', 'munition', 'services', 'categoriesMunitions', 'calibreCats'));
     }
 
     /**
@@ -153,10 +162,10 @@ public function update(UpdateMunitionRequest $request, $id)
             'action' => 'Mise à jour de munition',
             'description' => "L'utilisateur a modifié la munition ID : {$munition->id} - Nom : {$request->calibre_id} {$request->marquearme_id}",
         ]);
-    return to_route('utilisateur.munitions.index')->with('success', 'Munition mis à jour avec succès');
+    return redirect($request->input('redirect_url', route('utilisateur.munitions.index')))->with('success', 'Munition mis à jour avec succès');
 }
 
-    
+
 
     /**
      * Remove the specified resource from storage.
@@ -177,9 +186,10 @@ public function update(UpdateMunitionRequest $request, $id)
 //     $comptes = MunitionCompte::where('munition_id', $id)
 //                 ->select('id', 'cat_nom', 'nombre')
 //                 ->get();
-    
+
 //     return response()->json($comptes);
 // }
+
 
     public function getComptes($id)
     {
@@ -189,4 +199,18 @@ public function update(UpdateMunitionRequest $request, $id)
 
         return response()->json($info);
     }
+
+    /**
+     * Récupère les calibres par catégorie de munition
+     */
+    public function getCalibresByCategorie($categorieId)
+    {
+        $calibres = CallibreCat::where('categorie_munition_id', $categorieId)
+                    ->select('id', 'calibre_cat')
+                    ->get();
+
+        return response()->json($calibres);
+    }
+
+
 }

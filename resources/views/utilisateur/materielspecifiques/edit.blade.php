@@ -25,9 +25,9 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div class="card-title m-0">Modifier le matériel </div>
+                            <div class="card-title m-0">Modifier Optique </div>
                             <a class="btn btn-primary btn-round" href="{{ route('utilisateur.materielspecifiques.index') }}">
-                                <i class="fa fa-list"></i> Liste des matériaux spécifiques
+                                <i class="fa fa-list"></i> Liste des Optiques
                             </a>
                         </div>
                         <hr>
@@ -38,12 +38,12 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="nomMat">Libelle matériel </label>
+                                        <label for="nomMat">Libelle Optique </label>
                                         <input type="text" name="nomMat" id="nomMat" value="{{ old('nomMat', $materielspecifique->nomMat) }}" class="form-control" placeholder="Entrer le nom du materiel">
                                         @error('nomMat')<span class="text-sm text-danger">{{ $message }}</span>@enderror
                                     </div>
                                 </div>
-                        
+
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="num_serie">Observation</label>

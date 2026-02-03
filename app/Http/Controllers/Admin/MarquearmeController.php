@@ -6,9 +6,11 @@ use App\Models\Marquearme;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMarquearmeRequest;
 use App\Http\Requests\UpdateMarquearmeRequest;
+use App\Traits\ImportExcelTrait;
 
 class MarquearmeController extends Controller
 {
+    use ImportExcelTrait;
     /**
      * Display a listing of the resource.
      */
@@ -32,17 +34,17 @@ class MarquearmeController extends Controller
     public function store(StoreMarquearmeRequest $request)
    {
         $data = $request->validated();
-    
+
         // Vérification facultative pour éviter les doublons
         if (Marquearme::where('nomMarquearme', $data['nomMarquearme'])->exists()) {
             return back()->withErrors(['nomMarquearme' => 'Cette marque existe déjà.'])->withInput();
         }
-    
+
         Marquearme::create([
             'nomMarquearme' => $data['nomMarquearme'],
             'obsMarquearme' => $data['obsMarquearme'],
         ]);
-    
+
         return redirect()->route('admin.marquearmes.index')->with('success', 'Marque créé avec succès.');
     }
 
@@ -72,7 +74,7 @@ class MarquearmeController extends Controller
     $marquearme->update([
         'nomMarquearme' => $request->nomMarquearme,
         'obsMarquearme' => $request->obsMarquearme,
-        
+
     ]);
 
     return redirect()->route('admin.marquearmes.index')->with('success', 'Marque arme mis à jour avec succès.');
@@ -85,5 +87,42 @@ class MarquearmeController extends Controller
     {
         $marquearme->delete();
         return back()->with('error','Marque supprimer avec succès');
+    }
+
+    // Méthodes d'importation Excel
+    protected function getModelName(): string
+    {
+        return 'Marques d\'Armes';
+    }
+
+    protected function getModelClass(): string
+    {
+        return Marquearme::class;
+    }
+
+    protected function getImportFields(): array
+    {
+        return [
+            ['label' => 'Nom de la Marque', 'column' => 'nomMarquearme', 'example' => 'Glock'],
+            ['label' => 'Observation', 'column' => 'obsMarquearme', 'example' => 'Fabricant autrichien'],
+        ];
+    }
+
+    protected function getImportRules(): array
+    {
+        return [
+            'nomMarquearme' => 'required|string|max:255',
+            'obsMarquearme' => 'nullable|string|max:255',
+        ];
+    }
+
+    protected function getIndexRoute(): string
+    {
+        return 'admin.marquearmes.index';
+    }
+
+    protected function checkDuplicate(array $data): bool
+    {
+        return Marquearme::where('nomMarquearme', $data['nomMarquearme'])->exists();
     }
 }

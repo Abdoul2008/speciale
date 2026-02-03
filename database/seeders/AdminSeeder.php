@@ -13,7 +13,7 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
+        User::firstOrCreate([
             'name' => 'admin',
             'prename' => 'Admin', // Prénom
             'service_id' => 1, // Service
@@ -28,51 +28,116 @@ class AdminSeeder extends Seeder
         ])
         ->assignRole('admin','utilisateur'); // Attribution du rôle 'admin'
 
+
                     // Création d'un nouvel utilisateur
-            User::create([
-                'name' => 'utilisateur',
-                'prename' => 'Principal', // Par exemple
-                'service_id' => 5,
+            User::firstOrCreate([
+                'name' => 'Admin',
+                'prename' => 'commandant d\'unité', // Par exemple
+                'service_id' => 7,
                 'phone' => '+226 70 11 11 11',
                 'sexe' => 'M',
                 'date' => now(),
                 'statut' => 'A',
-                'email' => 'admin@ad.com',
+                'email' => 'admin@cdu.gov',
                 'email_verified_at' => now(),
                 'password' => bcrypt('12345678'), // Utiliser un mot de passe sécurisé en production
                 'created_by' => auth()->id(), // 👈 Très important
-            ])->assignRole('utilisateur'); // Assigner le rôle "utilisateur"
-
+            ])->assignRole('commandant d\'unité','utilisateur'); // Assigner le rôle "Admin_parc_auto"
 
                     // Création d'un nouvel utilisateur
-            User::create([
+            User::firstOrCreate([
                 'name' => 'Admin',
-                'prename' => 'Parc Auto', // Par exemple
-                'service_id' => 5,
+                'prename' => 'Trésorié', // Par exemple
+                'service_id' => 6,
                 'phone' => '+226 70 11 11 11',
                 'sexe' => 'M',
                 'date' => now(),
                 'statut' => 'A',
-                'email' => 'admin@parcauto.com',
+                'email' => 'admin@tresorie.gov',
+                'email_verified_at' => now(),
+                'password' => bcrypt('12345678'), // Utiliser un mot de passe sécurisé en production
+                'created_by' => auth()->id(), // 👈 Très important
+            ])->assignRole('Trésorié','utilisateur'); // Assigner le rôle "Admin_parc_auto"
+
+            
+
+                    // Création d'un nouvel utilisateur
+            User::firstOrCreate([
+                'name' => 'Admin',
+                'prename' => 'Parc Auto', // Par exemple
+                'service_id' => 4,
+                'phone' => '+226 70 11 11 11',
+                'sexe' => 'M',
+                'date' => now(),
+                'statut' => 'A',
+                'email' => 'admin@parcauto.gov',
                 'email_verified_at' => now(),
                 'password' => bcrypt('12345678'), // Utiliser un mot de passe sécurisé en production d'utilisateur
                 'created_by' => auth()->id(), // 👈 Très important
-            ])->assignRole('Admin_parc_auto','admin'); // Assigner le rôle "Admin_parc_auto"
+            ])->assignRole('Admin_parc_auto','utilisateur'); // Assigner le rôle "Admin_parc_auto"
+
+                    // Création d'un nouvel utilisateur
+            User::firstOrCreate([
+                'name' => 'Admin',
+                'prename' => 'Parc Armement', // Par exemple
+                'service_id' => 3,
+                'phone' => '+226 70 11 11 11',
+                'sexe' => 'M',
+                'date' => now(),
+                'statut' => 'A',
+                'email' => 'admin@parcarmema.gov',
+                'email_verified_at' => now(),
+                'password' => bcrypt('12345678'), // Utiliser un mot de passe sécurisé en production
+                'created_by' => auth()->id(), // 👈 Très important
+            ])->assignRole('Admin_parc_armement','utilisateur'); // Assigner le rôle "Admin_parc_auto"
+
+                    // Création d'un nouvel utilisateur
+            User::firstOrCreate([
+                'name' => 'Admin',
+                'prename' => 'Parc Info', // Par exemple
+                'service_id' => 1,
+                'phone' => '+226 70 11 11 11',
+                'sexe' => 'M',
+                'date' => now(),
+                'statut' => 'A',
+                'email' => 'admin@parcinfo.gov',
+                'email_verified_at' => now(),
+                'password' => bcrypt('12345678'), // Utiliser un mot de passe sécurisé en production
+                'created_by' => auth()->id(), // 👈 Très important
+            ])->assignRole('Admin_parc_informatique','utilisateur'); // Assigner le rôle "utilisateur"
+
+
 
 
                     // Création d'un nouvel utilisateur
-            User::create([
+            User::firstOrCreate([
                 'name' => 'Admin',
-                'prename' => 'Parc Armement', // Par exemple
+                'prename' => 'Parc Transmission', // Par exemple
+                'service_id' => 2,
+                'phone' => '+226 70 11 11 11',
+                'sexe' => 'M',
+                'date' => now(),
+                'statut' => 'A',
+                'email' => 'admin@parctrans.gov',
+                'email_verified_at' => now(),
+                'password' => bcrypt('12345678'), // Utiliser un mot de passe sécurisé en production
+                'created_by' => auth()->id(), // 👈 Très important
+            ])->assignRole('Admin_parc_transmission','utilisateur'); // Assigner le rôle "Admin_parc_auto"
+
+                    // Création d'un nouvel utilisateur
+            User::firstOrCreate([
+                'name' => 'Admin',
+                'prename' => 'Parc Casernement', // Par exemple
                 'service_id' => 5,
                 'phone' => '+226 70 11 11 11',
                 'sexe' => 'M',
                 'date' => now(),
                 'statut' => 'A',
-                'email' => 'admin@parcarmema.com',
+                'email' => 'admin@parccasernement.gov',
                 'email_verified_at' => now(),
                 'password' => bcrypt('12345678'), // Utiliser un mot de passe sécurisé en production
                 'created_by' => auth()->id(), // 👈 Très important
-            ])->assignRole('Admin_parc_armement','admin'); // Assigner le rôle "Admin_parc_auto"
+            ])->assignRole('Admin casernement','utilisateur'); // Assigner le rôle "Admin_parc_auto"
+
     }
 }

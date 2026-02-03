@@ -49,6 +49,12 @@ class Affectarme extends Model
     {
         return $this->hasMany(AffectSpecifique::class);
     }
+
+    public function affectaccessoire()
+    {
+        return $this->hasMany(AffectAccessoire::class);
+    }
+
         public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -65,7 +71,7 @@ class Affectarme extends Model
         public function munitions()
     {
         return $this->belongsToMany(Munition::class, 'affect_munitions', 'affectarme_id', 'munition_id')
-                            ->withPivot('quant_reelmunition')
+                            ->withPivot('quant_reelmunition', 'munition_compte_id', 'quant_affectmunition')
                             ->withTimestamps();
 
     }
@@ -79,6 +85,13 @@ class Affectarme extends Model
     {
         return $this->belongsToMany(Chargeur::class, 'affect_chargeurs', 'affectarme_id', 'chargeur_id')
                         ->withPivot('quant_affectchargeur')
+                        ->withTimestamps();
+    }
+
+    public function accessoires()
+    {
+        return $this->belongsToMany(Accessoire::class, 'affect_accessoires', 'affectarme_id', 'accessoire_id')
+                        ->withPivot('quant_affectaccessoire')
                         ->withTimestamps();
     }
 

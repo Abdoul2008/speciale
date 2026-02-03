@@ -5,7 +5,7 @@
 <div id="wrapper">
 
 <div class="clearfix"></div>
-    
+
 <div class="content-wrapper">
     <div class="container-fluid">
         <div class="row">
@@ -21,7 +21,7 @@
                                 <a href="{{ route('utilisateur.besoins.index') }}" class="btn btn-secondary">
                                     <i class="fas fa-arrow-left"></i> Retour
                                 </a>
-                                @if($besoins->first()->etat === 'en attente')
+                                @if($besoins->first()->statut === 'en_attente')
                                 <a href="{{ route('utilisateur.besoins.edit', $besoins->first()->libelle_etat_id) }}" class="btn btn-warning ml-2">
                                     <i class="fas fa-edit"></i> Modifier
                                 </a>
@@ -44,9 +44,7 @@
                                         </div>
                                         <div class="mb-2">
                                             <strong>Statut:</strong>
-                                            <span class="float-right badge badge-{{ $besoins->first()->etat === 'validé' ? 'success' : 'warning' }}">
-                                                {{ ucfirst($besoins->first()->etat) }}
-                                            </span>
+                                            <span class="float-right">{!! $besoins->first()->statut_badge !!}</span>
                                         </div>
                                         <div class="mb-2">
                                             <strong>Libellé:</strong>
@@ -56,6 +54,14 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if($besoins->first()->statut === 'rejete' && $besoins->first()->motif_rejet)
+                        <div class="alert alert-danger" role="alert">
+                            <h5 class="alert-heading"><i class="fas fa-times-circle"></i> Demande Rejetée</h5>
+                            <hr>
+                            <p class="mb-0"><strong>Motif du rejet:</strong> {{ $besoins->first()->motif_rejet }}</p>
+                        </div>
+                        @endif
 
                         <!-- Tableau des besoins -->
                         <h5 class="mb-3">Désignations</h5>

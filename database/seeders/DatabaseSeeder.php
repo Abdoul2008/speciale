@@ -38,6 +38,8 @@ class DatabaseSeeder extends Seeder
             ArmeSeeder::class,
             ChargeurSeeder::class,
             MaterielspecifiqueSeeder::class,
+            CategorieMunitionSeeder::class,
+            CallibreCatSeeder::class,
         ]);
     }
 }

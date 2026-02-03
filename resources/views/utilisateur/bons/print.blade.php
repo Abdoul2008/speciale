@@ -113,12 +113,12 @@
 
     <div class="header">
         <div class="left-column">
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '   ',strtoupper($initiales->minist1)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '  ',strtoupper($initiales->minist2)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '         ',strtoupper($initiales->corps)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace('-', '         -        ', strtoupper($initiales->autre)) }}</h4>
-            <h4 style="font-size: 20px; font-weight: bold;">{{ strtoupper($initiales->legion)}}</h4>
-            
+                <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '  ',strtoupper($initiales->minist1)) }}</h4>
+                <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', ' ',strtoupper($initiales->minist2)) }}</h4>
+                <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace(' ', '         ',strtoupper($initiales->corps)) }}</h4>
+                <h4 style="font-size: 20px; font-weight: bold;">{{ str_replace('-', '         -        ', strtoupper($initiales->autre)) }}</h4>
+                <h4 style="font-size: 20px; font-weight: bold;">{{ strtoupper($initiales->legion) }}</h4>
+
         </div>
         <div style="text-align: right;">
             <div style="display: inline-block; text-align: center;">
@@ -133,7 +133,7 @@
     <h3 class="title">BON POUR {{strtoupper ($bon->libelle_bon)}}</h3>
 
     <p>
-        Matériels ci-dessous énuméré au profit de 
+        Matériels ci-dessous énuméré au profit de
         <strong> {{ $bon->name_bon ?? 'N/A' }} N° Inco {{ $bon->inco_bon ?? 'N/A' }}</strong>,
         en service à <strong>{{ strtoupper($bon->serv_bon ?? 'N/A') }} </strong>.
     </p>
@@ -150,8 +150,8 @@
         <div class="box">
             Visa du représentant de la {{ strtoupper($bon->user?->services->libelle) }} à l’enlèvement du matériel ci-dessus énuméré.<br>
             <b>Grade, nom, date et signature</b><br>
-            ...{{ strtoupper($bon->user->grade?->libelleGrade ?? '') }} 
-                {{ strtoupper($bon->user->name ?? 'N/A') }} 
+            ...{{ strtoupper($bon->user->grade?->libelleGrade ?? '') }}
+                {{ strtoupper($bon->user->name ?? 'N/A') }}
                 {{ strtoupper($bon->user->prename ?? 'N/A') }}...<br><br>
             <b>Date: </b>{{ mb_convert_case(\Carbon\Carbon::parse($bon->date_bon)->translatedFormat('d F Y'), MB_CASE_TITLE, "UTF-8") }}
         </div>

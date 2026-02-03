@@ -45,27 +45,34 @@ class Vehicule extends Model
     {
         return $this->hasMany(Maintenance::class);
     }
-                public function affectation()
+
+    // Relation many-to-many avec les affectations via la table pivot
+    public function affectation()
     {
-        return $this->hasMany(Affectation::class);
+        return $this->belongsToMany(Affectation::class, 'affectation_vehicule', 'vehicule_id', 'affectation_id')->withTimestamps();
     }
 
+    // Relation many-to-many pour les affectations actives
     public function affectationActive()
-{
-    return $this->hasOne(Affectation::class)->where('is_active', true);
-}
+    {
+        return $this->belongsToMany(Affectation::class, 'affectation_vehicule', 'vehicule_id', 'affectation_id')
+            ->where('is_active', true)
+            ->withTimestamps();
+    }
 
-public function bon()
-{
-    return $this->hasMany(Bon::class);
-}
-   public function bons()
-{
-    return $this->belongsToMany(Bon::class, 'bon_vehicule');
-} 
-public function bonsEnAttente()
-{
-    return $this->belongsToMany(Bon::class, 'bon_vehicule', 'vehicule_id', 'bon_id')
-                ->where('etat_bon', 'en attente');
-}
+    public function bon()
+    {
+        return $this->hasMany(Bon::class);
+    }
+
+    public function bons()
+    {
+        return $this->belongsToMany(Bon::class, 'bon_vehicule');
+    }
+
+    public function bonsEnAttente()
+    {
+        return $this->belongsToMany(Bon::class, 'bon_vehicule', 'vehicule_id', 'bon_id')
+                    ->where('etat_bon', 'en attente');
+    }
 }

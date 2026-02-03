@@ -23,7 +23,8 @@ class StoreAffectationRequest extends FormRequest
     {
         return [
             'date_affect'     => ['required', 'date', 'max:255'],
-            'vehicule_id'        => ['required', 'exists:vehicules,id'],
+            'vehicule_id'     => ['required', 'array', 'min:1'],
+            'vehicule_id.*'   => ['exists:vehicules,id'],
             'service_id'      => ['nullable', 'exists:services,id'],
             'observe_affect'  => ['nullable', 'string'],
             'autre'           => ['nullable', 'string', 'max:255'],
@@ -34,7 +35,10 @@ class StoreAffectationRequest extends FormRequest
     {
         return [
             'date_affect.required' => 'Le champ "date_affect" est obligatoire.',
-            'vehicule_id.exists' => 'Le vehicule sélectionné est invalide.',
+            'vehicule_id.required' => 'Vous devez sélectionner au moins un véhicule.',
+            'vehicule_id.array' => 'Les véhicules doivent être un tableau.',
+            'vehicule_id.min' => 'Vous devez sélectionner au moins un véhicule.',
+            'vehicule_id.*.exists' => 'Un des véhicules sélectionnés est invalide.',
             'service_id.exists' => 'Le service sélectionné est invalide.',
         ];
     }

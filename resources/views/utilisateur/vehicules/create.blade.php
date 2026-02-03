@@ -26,6 +26,9 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Créer un Véhicule</div>
+                            <a href="{{ route('utilisateur.vehicules.import') }}" class="btn btn-info btn-sm">
+                                <i class="fa fa-upload"></i> Importer des données
+                            </a>
                         </div>
                         <hr>
 

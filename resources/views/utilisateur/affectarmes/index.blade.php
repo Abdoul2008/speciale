@@ -7,7 +7,7 @@
 <!--End topbar header-->
 
 <div class="clearfix"></div>
-	
+
 <div class="content-wrapper">
     <div class="container-fluid">
         <div class="row">
@@ -18,11 +18,11 @@
                     {{ session('success') }}
                 </div>
                     @endif
-                    
+
                     @if($errors->any())
                         <div id="error-message" class="alert alert-danger">{{ $errors->first() }}</div>
                     @endif
-                    
+
                     @if(session('error'))
                         <div id="custom-error-message" class="alert alert-danger"
                             style="background-color: rgb(230, 15, 122); color: white; padding: 10px; border-radius: 5px;">
@@ -33,7 +33,7 @@
                         @can('créer Affectation armes')
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="card-title m-0">Tableaux des Affectations Arme</div>
-                        </div>  
+                        </div>
                         @endcan
                         <div class="table-responsive">
                             <table id="permissionsTable" class=" display table table-striped table-hover">
@@ -45,7 +45,8 @@
                                         <th scope="col">Qte Arme</th>
                                         <th scope="col">Qte Chargeur</th>
                                         <th scope="col">Qte Munition</th>
-                                        <th scope="col">Qte M.S</th>
+                                        <th scope="col">Qte Optiques</th>
+                                        <th scope="col">Qte Accessoires</th>
                                         <th scope="col">Suivie</th>
                                         @can('imprime Affectation armes')
                                         <th scope="col">Impression</th>
@@ -60,7 +61,7 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($affectarmes as $affectarme)
-                                    <tr> 
+                                    <tr>
                                         <td>{{ $affectarme->ordre }}</td>
                                         <td>{{ $affectarme->inco_affect }}</td>
                                         <td>{{ $affectarme->nom_prenomaffect ?? 'N/A'}}</td>
@@ -68,15 +69,17 @@
                                         <td>{{ $affectarme->affectchargeur->sum('quant_affectchargeur') }}</td>
                                         <td>{{ $affectarme->affectmunition->sum('quant_reelmunition') }}</td>
                                         <td>{{ $affectarme->materielspecifiques->count() }}</td>
+                                        <td>{{ $affectarme->affectaccessoire->sum('quant_affectaccessoire') }}</td>
                                         @php
                                             $nbArmes = $affectarme->armes->count();
                                             $nbChargeurs = $affectarme->affectchargeur->sum('quant_affectchargeur');
                                             $nbMunitions = $affectarme->affectmunition->sum('quant_reelmunition');
                                             $nbSpecifiques = $affectarme->materielspecifiques->count();
+                                            $nbAccessoires = $affectarme->affectaccessoire->sum('quant_affectaccessoire');
                                         @endphp
 
                                         <td>
-                                            @if ($nbArmes == 0 && $nbChargeurs == 0 && $nbMunitions == 0 && $nbSpecifiques == 0)
+                                            @if ($nbArmes == 0 && $nbChargeurs == 0 && $nbMunitions == 0 && $nbSpecifiques == 0 && $nbAccessoires == 0)
                                                 <span class="badge badge-success">Réintégré</span>
                                             @else
                                                 <span class="badge badge-warning">En cours</span>
@@ -102,7 +105,7 @@
                                                     @can('modifier Affectation armes')
                                                     <a class="dropdown-item text-warning" href="{{ route('utilisateur.affectarmemas.edit', $affectarme->id) }}">
                                                         <i class="fas fa-edit"></i>
-                                                    </a>  
+                                                    </a>
                                                     @endcan
                                                     @can('show Affectation armes')
                                                     <a  class="dropdown-item text-success"
@@ -126,9 +129,9 @@
                                                 </div>
                                             </div>
                                             @endcan
-                                        </td>                                        
-                                        
-                                        
+                                        </td>
+
+
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -138,7 +141,7 @@
                 </div>
             </div>
         </div>
-    </div>  
+    </div>
 </div>
   </div><!--End wrapper-->
 

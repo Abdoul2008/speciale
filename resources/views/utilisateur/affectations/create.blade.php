@@ -31,7 +31,7 @@
 
                         <form action="{{ route('utilisateur.affectations.store') }}" method="POST" >
                             @csrf
-                            
+
                             <div class="row">
                                 <!-- Colonne de gauche -->
                                 <div class="col-md-6">
@@ -52,16 +52,18 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="vehicule">N° Chassis</label>
-                                        <select name="vehicule_id" id="vehicule" class="form-control selectpicker" data-live-search="true">
-                                            <option value="">-- Choisir --</option>
+                                        <label for="vehicule">N° Chassis <span class="text-muted">(Vous pouvez en sélectionner plusieurs)</span></label>
+                                        <select name="vehicule_id[]" id="vehicule" class="form-control selectpicker" data-live-search="true" multiple>
                                             @forelse ($vehicules as $vehicul)
-                                                <option value="{{ $vehicul->id }}" >{{ $vehicul->numero_chassis }}</option>
+                                                <option value="{{ $vehicul->id }}" >{{ $vehicul->numero_chassis }} - {{ $vehicul->immatriculation }}</option>
                                             @empty
                                                 <option value="">Aucune ligne</option>
                                             @endforelse
                                         </select>
                                         @error('vehicule_id')
+                                            <span class="text-sm text-danger">{{ $message }}</span>
+                                        @enderror
+                                        @error('vehicule_id.*')
                                             <span class="text-sm text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
@@ -123,9 +125,21 @@
                                     @foreach ($affectations as $affect)
                                     <tr>
                                         <td>{{ $affect->services->libelle }}</td>
-                                        <td>{{ $affect->vehicules->numero_chassis ?? 'N/A' }}</td>
-                                        <td>{{ $affect->vehicules->immatriculation ?? 'N/A' }}</td>
-                                        <td>{{ $affect->vehicules->marques->nomM ?? 'N/A' }}</td>
+                                        <td>
+                                            @foreach($affect->vehicules as $vehicule)
+                                                <span class="badge badge-info">{{ $vehicule->numero_chassis }}</span>
+                                            @endforeach
+                                        </td>
+                                        <td>
+                                            @foreach($affect->vehicules as $vehicule)
+                                                <span class="badge badge-secondary">{{ $vehicule->immatriculation }}</span>
+                                            @endforeach
+                                        </td>
+                                        <td>
+                                            @foreach($affect->vehicules as $vehicule)
+                                                <span class="badge badge-light">{{ $vehicule->marques->nomM ?? 'N/A' }}</span>
+                                            @endforeach
+                                        </td>
                                         <td>{{ $affect->date_affect }}</td>
                                         <td>{{ $affect->observe_affect }}</td>
                                         <td>
@@ -150,7 +164,7 @@
 
                                                     @if ($affect->is_active)
                                                         @can('reintegration')
-                                                        <form action="{{ route('utilisateur.affectations.reintegration', $affect->id) }}" method="POST" onsubmit="return confirm('Réintégrer ce véhicule ?');">
+                                                        <form action="{{ route('utilisateur.affectations.reintegration', $affect->id) }}" method="POST" onsubmit="return confirm('Réintégrer cette affectation ?');">
                                                             @csrf
                                                             <button class="dropdown-item text-info" type="submit">
                                                                 <i class="fas fa-undo"></i> Réintégrer

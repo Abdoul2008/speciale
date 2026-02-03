@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\User;
 use App\Http\Requests\StoreMessageRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MessageController extends Controller
 {
@@ -16,7 +17,7 @@ class MessageController extends Controller
      */
     public function index()
     {
-        
+
         $messagesRecus = auth()->user()
             ->messagesRecus()
             ->with('expediteur')
@@ -38,13 +39,22 @@ class MessageController extends Controller
     }
 
     /**
+     * Get unread messages count (AJAX)
+     */
+    public function unreadCount()
+    {
+        $count = auth()->user()->unreadMessagesCount();
+        return response()->json(['count' => $count]);
+    }
+
+    /**
      * Show the form for creating a new resource.
      */
     public function create(Request $request)
     {
-        
+
         $users = User::where('id', '!=', auth()->id())->get();
-        
+
         $replyTo = null;
         if ($request->has('reply_to')) {
             $replyTo = Message::findOrFail($request->reply_to);
@@ -64,18 +74,18 @@ class MessageController extends Controller
         public function store(StoreMessageRequest $request)
         {
             $data = $request->validated();
-            
+
             // Gestion de la pièce jointe
             $attachmentPath = null;
             $attachmentName = null;
-            
+
             if ($request->hasFile('attachment')) {
                 $file = $request->file('attachment');
                 $attachmentName = $file->getClientOriginalName();
                 $attachmentPath = $file->storeAs('attachments', $attachmentName, 'public');
                 // $attachmentPath = $file->store('attachments', 'public');
             }
-            
+
             // Envoi à chaque destinataire
             foreach ($request->destinataire_id as $destinataireId) {
                 Message::create([
@@ -134,8 +144,28 @@ class MessageController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Message $message)
     {
-        //
+        // Vérifier que l'utilisateur peut supprimer ce message
+        $this->authorize('delete', $message);
+
+        // Supprimer la pièce jointe si elle existe
+        if ($message->hasAttachment() && Storage::disk('public')->exists($message->attachment_path)) {
+            Storage::disk('public')->delete($message->attachment_path);
+        }
+
+        // Supprimer le message
+        $message->delete();
+
+        Activity::create([
+            'user_id' => auth()->id(),
+            'action' => 'Messages',
+            'description' => 'L\'utilisateur a supprimé un message',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Message supprimé avec succès'
+        ]);
     }
 }

@@ -15,6 +15,8 @@ use App\Models\BonChargeur;
 use App\Models\BonMunition;
 use Illuminate\Http\Request;
 use App\Models\BonSpecifique;
+use App\Models\BonAccessoire;
+use App\Models\Accessoire;
 use App\Models\MunitionCompte;
 use App\Models\Materielspecifique;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +75,7 @@ class BonArmemaController extends Controller
         })
         ->get();
         $munitions = Munition::all();
+        $accessoires = Accessoire::all();
         $services = Service::all();
         $bonarmemas = BonArmema::with(['grade', 'service'])
             ->where('created_by', Auth::id()) // Filtrer par utilisateur connecté
@@ -83,7 +86,7 @@ class BonArmemaController extends Controller
             'action' => 'Création d\'un bon',
             'description' => "L'utilisateur est sur la page de creation d\'un bon",
         ]);
-        return view('utilisateur.bonArmes.create', compact('grades', 'bonarmemas', 'armes','materielspecifiques','munitions' , 'chargeurs', 'services'));
+        return view('utilisateur.bonArmes.create', compact('grades', 'bonarmemas', 'armes','materielspecifiques','munitions' , 'chargeurs', 'accessoires', 'services'));
     }
 
     /**
@@ -166,7 +169,7 @@ class BonArmemaController extends Controller
                     }
                 }
             }
-         
+
 
             // 5. Vérifie que le tableau 'munitions' est présent
             if ($request->has('munitions')) {
@@ -213,6 +216,32 @@ class BonArmemaController extends Controller
                     }
                 }
             }
+
+        // 6. Enregistrement des accessoires si présents
+        if ($request->has('accessoires')) {
+            foreach ($request->accessoires as $accessoireData) {
+                if (!empty($accessoireData['accessoire_id']) && !empty($accessoireData['quant_bonaccessoire'])) {
+                    $accessoire = Accessoire::find($accessoireData['accessoire_id']);
+                    $quantDemandee = $accessoireData['quant_bonaccessoire'];
+
+                    if ($accessoire && $accessoire->quantite_access >= $quantDemandee) {
+                        // Créer le lien bon-accessoire
+                        BonAccessoire::create([
+                            'bon_armema_id'        => $bon->id,
+                            'accessoire_id'        => $accessoireData['accessoire_id'],
+                            'quant_bonaccessoire'  => $quantDemandee,
+                        ]);
+
+                        // Mise à jour du stock
+                        $accessoire->quantite_access -= $quantDemandee;
+                        $accessoire->save();
+                    } else {
+                        return back()->with('error', "Quantité insuffisante pour l'accessoire ID {$accessoireData['accessoire_id']}");
+                    }
+                }
+            }
+        }
+
             Activity::create([
                 'user_id'    => auth()->id(),
                 'action'     => 'Création d\'un bon',
@@ -226,7 +255,13 @@ class BonArmemaController extends Controller
      */
     public function show( $id)
     {
-            $bonarmema = BonArmema::with(['bonArmes.arme', 'bonChargeurs.chargeur.calibre', 'bonMunitions.munition.calibre', 'bonSpecifiques.materielSpecifique'])
+            $bonarmema = BonArmema::with([
+                'bonArmes.arme',
+                'bonChargeurs.chargeur.calibre',
+                'bonMunitions.munition.calibre',
+                'bonSpecifiques.materielSpecifique',
+                'bonAccessoires.accessoire'
+            ])
         ->findOrFail($id);
 
     Activity::create([
@@ -294,6 +329,7 @@ class BonArmemaController extends Controller
             ->get();
         $chargeurs = Chargeur::with('calibre')->get();
         $munitions = Munition::with('calibre', 'munitionComptes')->get();
+        $accessoires = Accessoire::all();
         Activity::create([
             'user_id'    => auth()->id(),
             'action'     => 'Ouverture modification bon',
@@ -306,7 +342,8 @@ class BonArmemaController extends Controller
             'armes',
             'materielspecifiques',
             'chargeurs',
-            'munitions'
+            'munitions',
+            'accessoires'
         ));
     }
 
@@ -549,15 +586,82 @@ class BonArmemaController extends Controller
     }
 
 
+    // 5. Mise à jour des accessoires
+    $accessoiresData = $request->input('accessoires', []);
+    $existingAccessoires = BonAccessoire::where('bon_armema_id', $bon->id)->get()->keyBy('accessoire_id');
+    $accessoireIdsEnvoyes = [];
+
+    foreach ($accessoiresData as $accessoireData) {
+        if (empty($accessoireData['accessoire_id']) || empty($accessoireData['quant_bonaccessoire'])) {
+            continue;
+        }
+
+        $accessoireId = $accessoireData['accessoire_id'];
+        $nouvelleQuantite = (int)$accessoireData['quant_bonaccessoire'];
+        $accessoireIdsEnvoyes[] = $accessoireId;
+
+        $accessoire = Accessoire::find($accessoireId);
+
+        if ($existingAccessoires->has($accessoireId)) {
+            // Mise à jour
+            $bonAccessoire = $existingAccessoires->get($accessoireId);
+            $ancienneQuantite = $bonAccessoire->quant_bonaccessoire;
+
+            if ($ancienneQuantite != $nouvelleQuantite) {
+                $diff = $nouvelleQuantite - $ancienneQuantite;
+
+                if ($diff > 0 && $accessoire->quantite_access < $diff) {
+                    return back()->with('error', "Stock insuffisant pour l'accessoire ID $accessoireId");
+                }
+
+                $bonAccessoire->quant_bonaccessoire = $nouvelleQuantite;
+                $bonAccessoire->save();
+
+                $accessoire->quantite_access -= $diff;
+                $accessoire->save();
+            }
+        } else {
+            // Nouveau bonAccessoire
+            if ($accessoire->quantite_access < $nouvelleQuantite) {
+                return back()->with('error', "Stock insuffisant pour l'accessoire ID $accessoireId");
+            }
+
+            BonAccessoire::create([
+                'bon_armema_id'        => $bon->id,
+                'accessoire_id'        => $accessoireId,
+                'quant_bonaccessoire'  => $nouvelleQuantite,
+            ]);
+
+            $accessoire->quantite_access -= $nouvelleQuantite;
+            $accessoire->save();
+        }
+    }
+
+    // Supprimer les accessoires retirés
+    $accessoiresSupprimes = $existingAccessoires->keys()->diff($accessoireIdsEnvoyes);
+
+    foreach ($accessoiresSupprimes as $accessoireIdSupprime) {
+        $bonAccessoire = $existingAccessoires->get($accessoireIdSupprime);
+        $accessoire = Accessoire::find($accessoireIdSupprime);
+
+        if ($accessoire) {
+            $accessoire->quantite_access += $bonAccessoire->quant_bonaccessoire;
+            $accessoire->save();
+        }
+
+        $bonAccessoire->delete();
+    }
+
+
     });
-    
+
         Activity::create([
             'user_id'    => auth()->id(),
             'action'     => 'Mise à jour d\'un bon',
             'description'=> "L'utilisateur a mis à jour le bon {$bon->ordre}",
         ]);
 
-    return redirect()->route('utilisateur.bonarmements.index')
+    return redirect($request->input('redirect_url', route('utilisateur.bonarmements.index')))
                      ->with('success', 'Bon mis à jour avec succès.');
     }
 
@@ -591,9 +695,19 @@ class BonArmemaController extends Controller
                 }
             }
 
+            // 3. Remettre à jour la quantité des accessoires
+            foreach ($bon->bonAccessoires as $bonAccessoire) {
+                $accessoire = $bonAccessoire->accessoire;
+                if ($accessoire) {
+                    $accessoire->quantite_access += $bonAccessoire->quant_bonaccessoire;
+                    $accessoire->save();
+                }
+            }
+
             // Supprimer les relations associées
             $bon->bonChargeurs()->delete();
             $bon->bonMunitions()->delete();
+            $bon->bonAccessoires()->delete();
 
             // Supprimer le bon
             $bon->delete();
@@ -614,7 +728,7 @@ class BonArmemaController extends Controller
         }
     }
 
-    
+
         public function printBon($id)
     {
         $bon = BonArmema::with([
@@ -647,6 +761,7 @@ public function reintegrer(Request $request, BonArmema $bon)
             $bon->bonArmes()->update(['is_active' => false]);
             $bon->bonSpecifiques()->update(['is_active' => false]);
             $bon->bonChargeurs()->update(['is_active' => false]);
+            $bon->bonAccessoires()->update(['is_active' => false]);
             $bon->bonMunitions()->update(['is_active' => false]);
 
             // (Optionnel) Ajouter une colonne 'etat' si tu veux mettre "bon" ou autre ici
